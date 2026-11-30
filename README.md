@@ -1,4 +1,4 @@
-# VoxTask – Voice-Powered Task Manager
+# VoxTask – Voice-Powered Task Manager Web
 
 VoxTask is a simple and modern task management web application that helps users organize their daily activities through both manual input and voice-to-text functionality.
 
