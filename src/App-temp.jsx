@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
 
-// Initial sample tasks
+// ==========================================
+// 1. INITIAL SAMPLE TASKS
+// ==========================================
+
 const sampleTasks = [
   {
     id: 1,
@@ -26,14 +29,21 @@ const sampleTasks = [
   },
 ];
 
-// Detect the intention behind a voice command
+// ==========================================
+// 2. VOICE COMMAND DETECTION
+// ==========================================
+
 function detectVoiceCommand(transcript) {
-  const text = transcript
+  const text = String(transcript || "")
     .trim()
     .replace(/\s+/g, " ")
     .replace(/[.!?]+$/, "");
 
-  // 1. Detect task-filter commands
+  if (!text) {
+    return { intent: "unknown", originalText: "" };
+  }
+
+  // Show task filters
   const filterMatch = text.match(
     /^(?:please\s+)?(?:show|display|view|list)(?:\s+me)?\s+(?:my\s+)?(all|pending|completed)(?:\s+tasks?)?$/i,
   );
@@ -45,50 +55,45 @@ function detectVoiceCommand(transcript) {
     };
   }
 
-  // 2. Detect task creation commands
+  // Add a task: "add task buy milk", "create a task called buy milk"
   const addMatch = text.match(
-    /^(?:please\s+)?(?:add|create)\s+(?:a\s+)?(?:new\s+)?task(?:\s+(?:to|called|named))?\s*[:,-]?\s*(.*)$/i,
+    /^(?:please\s+)?(?:add|create)\s+(?:(?:a|the)\s+)?(?:new\s+)?task(?:\s+(?:to|called|named))?\s*[:,-]?\s*(.*)$/i,
   );
 
   if (addMatch) {
     const taskTitle = addMatch[1].trim();
-
-    if (!taskTitle) {
-      return {
-        intent: "add_task_missing_title",
-      };
-    }
-
-    return {
-      intent: "add_task",
-      taskTitle: taskTitle,
-    };
+    return taskTitle
+      ? { intent: "add_task", taskTitle }
+      : { intent: "add_task_missing_title" };
   }
 
-  // 3. Detect task-completion commands
+  // Mark/set a named task as complete/done
   const markMatch = text.match(
-    /^(?:please\s+)?(?:mark|set)\s+(?:the\s+)?(.+?)\s+(?:as\s+)?(?:completed|complete|done)$/i,
+    /^(?:please\s+)?(?:mark|set)\s+(?:(?:the|my)\s+)?(.+?)\s+(?:as\s+)?(?:completed|complete|done)$/i,
   );
 
   if (markMatch) {
-    return {
-      intent: "complete_task",
-      taskTitle: markMatch[1].trim(),
-    };
+    const taskTitle = markMatch[1].trim();
+    if (!normalizeTaskTitle(taskTitle)) {
+      return { intent: "complete_task_missing_title" };
+    }
+    return { intent: "complete_task", taskTitle };
   }
 
+  // Also support: "complete [task title]", "finish [task title]"
   const completeMatch = text.match(
-    /^(?:please\s+)?(?:complete|finish)\s+(?:the\s+)?(?:task\s+)?(.+)$/i,
+    /^(?:please\s+)?(?:complete|finish)\s+(?:(?:the|my)\s+)?(?:task\s+)?(.+)$/i,
   );
 
   if (completeMatch) {
-    return {
-      intent: "complete_task",
-      taskTitle: completeMatch[1].trim(),
-    };
+    const taskTitle = completeMatch[1].trim();
+    if (!normalizeTaskTitle(taskTitle)) {
+      return { intent: "complete_task_missing_title" };
+    }
+    return { intent: "complete_task", taskTitle };
   }
 
-  // 4. Detect task-deletion commands
+  // Delete/remove commands (execution is not enabled yet)
   const deleteMatch = text.match(
     /^(?:please\s+)?(?:delete|remove)\s+(?:(?:the|my)\s+)?(?:task\s+)?(.+)$/i,
   );
@@ -100,12 +105,100 @@ function detectVoiceCommand(transcript) {
     };
   }
 
-  // 5. Unknown command
   return {
     intent: "unknown",
     originalText: text,
   };
 }
+
+// ==========================================
+// 3. NORMALIZE TASK TITLES
+// ==========================================
+
+function normalizeTaskTitle(title) {
+  return (
+    String(title || "")
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+
+      // Normalize spoken C++ variations
+      .replace(/\bc\s+plus\s+plus\b/g, "cplusplus")
+      .replace(/\bc\s*\+\s*\+/g, "cplusplus")
+
+      // Normalize spoken C# variations
+      .replace(/\bc\s+sharp\b/g, "csharp")
+      .replace(/\bc\s*#/g, "csharp")
+
+      // Normalize common mathematics variations
+      .replace(/\bmathematics\b|\bmaths\b/g, "math")
+
+      // Normalize revision and revise
+      .replace(/\brevision\b|\brevise\b|\brevising\b/g, "revis")
+
+      // Remove unnecessary punctuation
+      .replace(/[^a-z0-9\s]/g, " ")
+
+      // Remove command-related filler words
+      .replace(
+        /\b(please|my|the|a|an|task|tasks|complete|completed|finish|finished|mark|set|as|done|to|for|of|and)\b/g,
+        " ",
+      )
+
+      .replace(/\s+/g, " ")
+      .trim()
+  );
+}
+
+// ==========================================
+// 4. FIND MATCHING TASKS
+// ==========================================
+
+function findMatchingTasks(requestedTitle, tasks) {
+  const searchTitle = normalizeTaskTitle(requestedTitle);
+
+  if (!searchTitle) {
+    return [];
+  }
+
+  // First: search for exact normalized matches
+  const exactMatches = tasks.filter(
+    (task) => normalizeTaskTitle(task.title) === searchTitle,
+  );
+
+  if (exactMatches.length > 0) {
+    return exactMatches;
+  }
+
+  // Split the requested title into individual words
+  const requestedWords = searchTitle.split(" ").filter(Boolean);
+
+  // Avoid unsafe partial matches using just one word
+  if (requestedWords.length < 2) {
+    return [];
+  }
+
+  // Find tasks containing all requested words
+  const matchingTasks = tasks.filter((task) => {
+    const taskWords = normalizeTaskTitle(task.title).split(" ").filter(Boolean);
+
+    const allRequestedWordsFound = requestedWords.every((word) =>
+      taskWords.includes(word),
+    );
+
+    const allTaskWordsFound = taskWords.every((word) =>
+      requestedWords.includes(word),
+    );
+
+    return allRequestedWordsFound || allTaskWordsFound;
+  });
+
+  return matchingTasks;
+}
+
+// ==========================================
+// 5. MAIN APP COMPONENT
+// ==========================================
 
 function App() {
   // Task-related states
@@ -128,14 +221,18 @@ function App() {
     }
   });
 
+  // Keep the latest task list available to asynchronous speech callbacks.
+  const tasksRef = useRef(tasks);
+  tasksRef.current = tasks;
+
   const [newTask, setNewTask] = useState("");
   const [message, setMessage] = useState("");
 
-  // Editing-related states
+  // Editing states
   const [editingTaskId, setEditingTaskId] = useState(null);
   const [editedTitle, setEditedTitle] = useState("");
 
-  // Filter-related state
+  // Filter state
   const [activeFilter, setActiveFilter] = useState("all");
 
   // Voice recognition states
@@ -143,7 +240,10 @@ function App() {
   const [voiceMessage, setVoiceMessage] = useState("");
   const recognitionRef = useRef(null);
 
-  // Save tasks automatically in LocalStorage
+  // ========================================
+  // 6. LOCAL STORAGE
+  // ========================================
+
   useEffect(() => {
     try {
       window.localStorage.setItem("voxtask_tasks", JSON.stringify(tasks));
@@ -152,7 +252,7 @@ function App() {
     }
   }, [tasks]);
 
-  // Clean up speech recognition when the component unmounts
+  // Cleanup speech recognition
   useEffect(() => {
     return () => {
       const recognition = recognitionRef.current;
@@ -172,13 +272,16 @@ function App() {
     };
   }, []);
 
-  // Add a new task
+  // ========================================
+  // 7. MANUAL TASK CREATION
+  // ========================================
+
   function handleAddTask(event) {
     event.preventDefault();
 
     const taskTitle = newTask.trim();
 
-    if (taskTitle === "") {
+    if (!taskTitle) {
       setMessage("Please enter a task first.");
       return;
     }
@@ -198,7 +301,11 @@ function App() {
     setVoiceMessage("");
     setActiveFilter("all");
   }
-  // Add task directly through voice command
+
+  // ========================================
+  // 8. VOICE TASK CREATION
+  // ========================================
+
   function handleVoiceAddTask(taskTitle) {
     const title = taskTitle.trim();
 
@@ -209,7 +316,7 @@ function App() {
 
     const task = {
       id: Date.now(),
-      title: title,
+      title,
       category: "General",
       priority: "Medium",
       completed: false,
@@ -223,16 +330,86 @@ function App() {
 
     setVoiceMessage(`Task added successfully: ${title}`);
   }
-  // Mark a task as completed or pending
+
+  // ========================================
+  // 9. COMPLETE TASK MANUALLY
+  // ========================================
+
   function handleToggleTask(taskId) {
     setTasks((previousTasks) =>
       previousTasks.map((task) =>
-        task.id === taskId ? { ...task, completed: !task.completed } : task,
+        task.id === taskId
+          ? {
+              ...task,
+              completed: !task.completed,
+            }
+          : task,
       ),
     );
   }
 
-  // Delete a task
+  // ========================================
+  // 10. COMPLETE TASK THROUGH VOICE
+  // ========================================
+
+  function handleVoiceCompleteTask(requestedTitle) {
+    const title = String(requestedTitle || "").trim();
+
+    if (!normalizeTaskTitle(title)) {
+      setVoiceMessage(
+        "I heard a completion command, but not the task name. Try: 'Complete [task title]'.",
+      );
+      return;
+    }
+
+    console.log("Searching for task:", title);
+
+    // Read the latest state, even if speech recognition started before a task update.
+    const currentTasks = tasksRef.current;
+    const matchingTasks = findMatchingTasks(title, currentTasks);
+
+    console.log("Matching tasks:", matchingTasks);
+
+    if (matchingTasks.length === 0) {
+      setVoiceMessage(
+        `I couldn't find a task matching "${title}". Please try saying its full title.`,
+      );
+      return;
+    }
+
+    if (matchingTasks.length > 1) {
+      setVoiceMessage(
+        `More than one task matches "${title}". Please say the full, unique task title.`,
+      );
+      return;
+    }
+
+    const matchedTask = matchingTasks[0];
+
+    if (matchedTask.completed) {
+      setActiveFilter("all");
+      setVoiceMessage(`"${matchedTask.title}" is already completed.`);
+      return;
+    }
+
+    setTasks((previousTasks) =>
+      previousTasks.map((task) =>
+        task.id === matchedTask.id ? { ...task, completed: true } : task,
+      ),
+    );
+
+    // Show the completed task immediately, even if Pending was selected.
+    setActiveFilter("all");
+    setMessage("");
+    setVoiceMessage(`Successfully completed: ${matchedTask.title}`);
+
+    console.log("Task completed successfully:", matchedTask.title);
+  }
+
+  // ========================================
+  // 11. DELETE TASK MANUALLY
+  // ========================================
+
   function handleDeleteTask(taskId) {
     setTasks((previousTasks) =>
       previousTasks.filter((task) => task.id !== taskId),
@@ -244,23 +421,30 @@ function App() {
     }
   }
 
-  // Start editing a task
+  // ========================================
+  // 12. EDIT TASK
+  // ========================================
+
   function handleStartEdit(task) {
     setEditingTaskId(task.id);
     setEditedTitle(task.title);
   }
 
-  // Save edited task
   function handleSaveEdit(taskId) {
     const updatedTitle = editedTitle.trim();
 
-    if (updatedTitle === "") {
+    if (!updatedTitle) {
       return;
     }
 
     setTasks((previousTasks) =>
       previousTasks.map((task) =>
-        task.id === taskId ? { ...task, title: updatedTitle } : task,
+        task.id === taskId
+          ? {
+              ...task,
+              title: updatedTitle,
+            }
+          : task,
       ),
     );
 
@@ -268,15 +452,17 @@ function App() {
     setEditedTitle("");
   }
 
-  // Cancel editing
   function handleCancelEdit() {
     setEditingTaskId(null);
     setEditedTitle("");
   }
 
-  // Voice-to-text functionality
+  // ========================================
+  // 13. VOICE INPUT AND COMMAND EXECUTION
+  // ========================================
+
   function handleVoiceInput() {
-    // Stop recognition if it is already active
+    // Stop an existing recognition session
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
@@ -286,7 +472,6 @@ function App() {
 
         recognitionRef.current = null;
         setIsListening(false);
-        setVoiceMessage("Unable to stop microphone. Please try again.");
       }
 
       return;
@@ -304,7 +489,7 @@ function App() {
 
     if (!SpeechRecognition) {
       setVoiceMessage(
-        "Speech recognition is not supported in this browser. Please use Chrome or Edge, or type your task manually.",
+        "Speech recognition is not supported in this browser. Please use manual input.",
       );
       return;
     }
@@ -312,7 +497,6 @@ function App() {
     let recognition;
 
     try {
-      // Create recognition instance
       recognition = new SpeechRecognition();
 
       recognitionRef.current = recognition;
@@ -323,14 +507,13 @@ function App() {
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
 
-      // When listening starts
+      // Listening starts
       recognition.onstart = () => {
         setIsListening(true);
-        setVoiceMessage("Listening... Speak your task.");
+        setVoiceMessage("Listening... Speak your command.");
       };
 
-      // When speech is converted into text
-
+      // Speech recognition result
       recognition.onresult = (event) => {
         const result = event.results?.[event.resultIndex] || event.results?.[0];
 
@@ -344,13 +527,13 @@ function App() {
         // Detect the user's intention
         const command = detectVoiceCommand(transcript);
 
-        // Display results in browser console
-        console.log("Recognized Speech:", transcript);
-        console.log("Detected Command:", command);
+        console.log("Recognized speech:", transcript);
+
+        console.log("Detected command:", command);
 
         setMessage("");
 
-        // Handle the detected intent for now
+        // Execute detected commands
         switch (command.intent) {
           case "add_task":
             handleVoiceAddTask(command.taskTitle);
@@ -358,44 +541,44 @@ function App() {
 
           case "add_task_missing_title":
             setVoiceMessage(
-              "Add-task command detected, but the task title is missing.",
+              "Please say the task title after the add-task command.",
             );
             break;
 
           case "complete_task":
+            handleVoiceCompleteTask(command.taskTitle);
+            break;
+
+          case "complete_task_missing_title":
             setVoiceMessage(
-              `Complete task detected: "${command.taskTitle}". Action not executed yet.`,
+              "Please say which task to complete. For example: 'Complete voice test task'.",
             );
             break;
 
           case "delete_task":
             setVoiceMessage(
-              `Delete task detected: "${command.taskTitle}". Action not executed yet.`,
+              `Delete command detected for "${command.taskTitle}". Deletion will be added in the next feature.`,
             );
             break;
 
           case "show_tasks":
-            setVoiceMessage(
-              `Show ${command.filter} tasks command detected. Action not executed yet.`,
-            );
+            setActiveFilter(command.filter);
+            setVoiceMessage(`Showing ${command.filter} tasks.`);
             break;
 
           default:
             setNewTask(transcript);
             setVoiceMessage(
-              "No supported command detected. You can still add this text manually.",
+              "Command not recognized. You can still use the recognized text as a manual task.",
             );
         }
       };
 
-      // Handle recognition errors
+      // Recognition errors
       recognition.onerror = (event) => {
         const errorCode = event.error || "unknown";
 
-        console.error("Speech Recognition Error:", {
-          error: errorCode,
-          message: event.message,
-        });
+        console.error("Speech Recognition Error:", errorCode);
 
         const errorMessages = {
           "not-allowed":
@@ -404,18 +587,18 @@ function App() {
           "service-not-allowed":
             "The browser has blocked its speech recognition service.",
 
-          "no-speech": "No speech detected. Please try speaking again.",
+          "no-speech": "No speech detected. Please try again.",
 
           "audio-capture":
             "Microphone not found. Check your microphone connection.",
 
           network:
-            "The browser could not reach its speech recognition service. Check your internet connection, VPN or firewall. You can still type your task manually.",
+            "The browser could not reach its speech recognition service. Check your internet connection.",
 
-          aborted: "Voice recognition was interrupted. Please try again.",
+          aborted: "Voice recognition was interrupted.",
 
           "language-not-supported":
-            "The selected recognition language is not supported. Try en-IN or en-US.",
+            "Indian English recognition is not supported by this browser.",
         };
 
         setVoiceMessage(
@@ -429,7 +612,7 @@ function App() {
         }
       };
 
-      // When listening ends
+      // Recognition session ends
       recognition.onend = () => {
         setIsListening(false);
 
@@ -438,13 +621,12 @@ function App() {
         }
       };
 
-      // Start recognition
+      // Start listening
       setVoiceMessage("Starting microphone...");
 
       recognition.start();
     } catch (error) {
-      // Correctly handle synchronous JavaScript/API errors
-      console.error("Unable to start Speech Recognition:", error);
+      console.error("Unable to start speech recognition:", error);
 
       if (recognitionRef.current === recognition) {
         recognitionRef.current = null;
@@ -452,28 +634,25 @@ function App() {
 
       setIsListening(false);
 
-      if (error.name === "NotAllowedError") {
-        setVoiceMessage(
-          "Microphone permission was denied. Allow access in browser settings.",
-        );
-      } else if (error.name === "InvalidStateError") {
-        setVoiceMessage("Microphone is already active. Please try again.");
-      } else {
-        setVoiceMessage(
-          `Unable to start microphone: ${error.message || error.name || "Unknown error"}`,
-        );
-      }
+      setVoiceMessage(
+        `Unable to start microphone: ${
+          error.message || error.name || "Unknown error"
+        }`,
+      );
     }
   }
 
-  // Filter tasks according to selected category
+  // ========================================
+  // 14. TASK FILTERING
+  // ========================================
+
   const filteredTasks = tasks.filter((task) => {
     switch (activeFilter) {
       case "pending":
-        return task.completed === false;
+        return !task.completed;
 
       case "completed":
-        return task.completed === true;
+        return task.completed;
 
       case "all":
       default:
@@ -481,7 +660,6 @@ function App() {
     }
   });
 
-  // Dynamic empty-state message
   function getEmptyMessage() {
     if (tasks.length === 0) {
       return "No tasks available. Add a new task to get started!";
@@ -497,6 +675,10 @@ function App() {
 
     return "No tasks available.";
   }
+
+  // ========================================
+  // 15. USER INTERFACE
+  // ========================================
 
   return (
     <div className="app">
@@ -536,7 +718,7 @@ function App() {
           </div>
         </section>
 
-        {/* Voice input section */}
+        {/* Voice assistant */}
         <section className="voice-card">
           <div className="voice-content">
             <p className="eyebrow">VOICE ASSISTANT</p>
@@ -616,7 +798,7 @@ function App() {
           {message && <p className="input-message">{message}</p>}
         </div>
 
-        {/* Task list section */}
+        {/* Task list */}
         <section className="tasks-section">
           <div className="section-heading">
             <div>
@@ -631,7 +813,7 @@ function App() {
             </span>
           </div>
 
-          {/* Task filters */}
+          {/* Filters */}
           <div className="filters">
             <button
               type="button"
@@ -686,7 +868,7 @@ function App() {
                     {task.completed ? "✓" : ""}
                   </button>
 
-                  {/* Task details and editing */}
+                  {/* Task details */}
                   <div className="task-details">
                     {editingTaskId === task.id ? (
                       <div className="edit-task-form">
@@ -732,7 +914,7 @@ function App() {
                     {task.priority}
                   </span>
 
-                  {/* Edit and Delete buttons */}
+                  {/* Edit and Delete */}
                   {editingTaskId !== task.id && (
                     <div className="task-actions">
                       <button
