@@ -26,7 +26,7 @@ function readTaskDetails(data, fallbackPriority) {
   return { ...details, repeat: normalizeRepeat(data.get("repeat"), details.dueDate) };
 }
 
-export default function WorkspacePage({ storage, accountPanel, suggestSubtasks }) {
+export default function WorkspacePage({ storage, accountPanel, subtaskAssistant }) {
   const {
     tasks, storageWarning, getTasks, addTask, editTask, completeTask, deleteTask, restoreTask, saveTaskList,
   } = useTasks(storage);
@@ -265,7 +265,7 @@ export default function WorkspacePage({ storage, accountPanel, suggestSubtasks }
 
   const taskListProps = {
     activeFilter,
-    suggestSubtasks,
+    subtaskAssistant,
     cardNames,
     editingTask,
     onToggle: (id) => {

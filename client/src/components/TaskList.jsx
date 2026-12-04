@@ -2,7 +2,7 @@ import TaskItem from "./TaskItem.jsx";
 
 export default function TaskList({
   tasks, hasTasks, activeFilter, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete,
-  compact = false, emptyMessage, cardNames, onSubtasksChange, suggestSubtasks,
+  compact = false, emptyMessage, cardNames, onSubtasksChange, subtaskAssistant,
 }) {
   if (tasks.length === 0) {
     const message = emptyMessage || (hasTasks
@@ -27,7 +27,7 @@ export default function TaskList({
           onCancel={onCancel}
           onDelete={onDelete}
           onSubtasksChange={onSubtasksChange}
-          suggestSubtasks={suggestSubtasks}
+          subtaskAssistant={subtaskAssistant}
         />
       ))}
     </div>

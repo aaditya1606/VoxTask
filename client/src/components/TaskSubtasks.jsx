@@ -1,7 +1,7 @@
 import { createSubtask, taskSubtasks } from "../features/tasks/taskModel.js";
 import SubtaskSuggestions from "./SubtaskSuggestions.jsx";
 
-export default function TaskSubtasks({ task, onUpdate, suggestSubtasks }) {
+export default function TaskSubtasks({ task, onUpdate, assistant }) {
   const subtasks = taskSubtasks(task);
   const done = subtasks.filter((item) => item.completed).length;
 
@@ -53,8 +53,15 @@ export default function TaskSubtasks({ task, onUpdate, suggestSubtasks }) {
         <input name="subtask" aria-label="New subtask" placeholder="New subtask" required />
         <button type="submit" className="secondary-button">Add</button>
       </form>
-      {suggestSubtasks && (
-        <SubtaskSuggestions key={task.title} task={task} request={suggestSubtasks} onUpdate={onUpdate} />
+      {assistant?.suggest && (
+        <SubtaskSuggestions key={task.title} task={task} request={assistant.suggest} onUpdate={onUpdate} />
+      )}
+      {assistant?.signIn && (
+        <div className="subtask-suggestions">
+          <button type="button" className="secondary-button" onClick={assistant.signIn}>
+            Sign in for AI suggestions
+          </button>
+        </div>
       )}
     </details>
   );

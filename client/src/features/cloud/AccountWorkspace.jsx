@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import WorkspacePage from "../../pages/WorkspacePage.jsx";
 import { authClient, authProject } from "./authClient.js";
 import { displayNameFor } from "./profile.js";
@@ -6,7 +6,7 @@ import ProfileEditor from "./ProfileEditor.jsx";
 import { getAssistantAvailability, requestSubtaskSuggestions } from "./assistantApi.js";
 import { createWorkspaceSync, readGuestWorkspace, requestWorkspace } from "./workspaceSync.js";
 
-function SignInPanel() {
+function SignInPanel({ panelRef }) {
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -42,7 +42,7 @@ function SignInPanel() {
   }
 
   return (
-    <details className="account-panel">
+    <details className="account-panel" ref={panelRef}>
       <summary>Sign in to sync</summary>
       <p>You’re using this browser’s local workspace. Signing in opens your account workspace.</p>
       <form className="account-form" onSubmit={submit}>
@@ -154,16 +154,15 @@ function CloudBoard({ controller, user, reload, signOut, assistantEnabled }) {
     key={view}
     storage={controller.storage}
     accountPanel={panel}
-    suggestSubtasks={assistantEnabled
-      ? (title, signal) => requestSubtaskSuggestions(user.id, title, signal)
+    subtaskAssistant={assistantEnabled
+      ? { suggest: (title, signal) => requestSubtaskSuggestions(user.id, title, signal) }
       : undefined}
   />;
 }
 
-function CloudWorkspace({ user, signOut }) {
+function CloudWorkspace({ user, signOut, assistantEnabled }) {
   const [load, setLoad] = useState({ id: 0, discard: false });
   const [result, setResult] = useState(null);
-  const [assistantEnabled, setAssistantEnabled] = useState(false);
   const userId = user.id;
   const draftKey = `voxtask_draft:${authProject}:${userId}`;
 
@@ -171,12 +170,6 @@ function CloudWorkspace({ user, signOut }) {
     const abort = new AbortController();
     const request = (options) => requestWorkspace(authClient.auth, userId, options);
     let controller;
-
-    getAssistantAvailability(abort.signal).then((available) => {
-      if (!abort.signal.aborted) setAssistantEnabled(available);
-    }).catch(() => {
-      if (!abort.signal.aborted) setAssistantEnabled(false);
-    });
 
     async function openWorkspace() {
       try {
@@ -228,11 +221,31 @@ function CloudWorkspace({ user, signOut }) {
 export default function AccountWorkspace() {
   const [session, setSession] = useState(undefined);
   const [message, setMessage] = useState("");
+  const [assistantEnabled, setAssistantEnabled] = useState(false);
+  const signInPanel = useRef(null);
+  const accountId = session?.user.id;
 
   useEffect(() => {
     const { data } = authClient.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession));
     return () => data.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    getAssistantAvailability(abort.signal).then((available) => {
+      if (!abort.signal.aborted) setAssistantEnabled(available);
+    }).catch(() => {
+      if (!abort.signal.aborted) setAssistantEnabled(false);
+    });
+    return () => abort.abort();
+  }, [accountId]);
+
+  function openSignIn() {
+    const panel = signInPanel.current;
+    if (!panel) return;
+    panel.open = true;
+    panel.querySelector('input[name="email"]')?.focus();
+  }
 
   async function signOut() {
     setMessage("");
@@ -241,11 +254,19 @@ export default function AccountWorkspace() {
   }
 
   if (session === undefined) return <main className="account-loading"><p role="status">Opening VoxTask…</p></main>;
-  if (!session) return <WorkspacePage accountPanel={<SignInPanel />} />;
+  if (!session) return <WorkspacePage
+    accountPanel={<SignInPanel panelRef={signInPanel} />}
+    subtaskAssistant={assistantEnabled ? { signIn: openSignIn } : undefined}
+  />;
   return (
     <>
       {message && <p className="account-alert" role="alert">{message}</p>}
-      <CloudWorkspace key={session.user.id} user={session.user} signOut={signOut} />
+      <CloudWorkspace
+        key={session.user.id}
+        user={session.user}
+        signOut={signOut}
+        assistantEnabled={assistantEnabled}
+      />
     </>
   );
 }

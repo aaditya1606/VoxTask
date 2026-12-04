@@ -87,7 +87,7 @@ An account workspace is separate from the guest workspace. To copy existing brow
 
 Select **Edit profile** to set a display name. To clear it, save the field empty. VoxTask displays your sign-in email when you have no display name.
 
-When AI suggestions are configured, open a task’s **Subtasks** and select **Suggest subtasks with AI**. VoxTask sends the task title to Groq. Select the suggestions you want and click **Add selected subtasks**.
+When AI suggestions are configured, open a task’s **Subtasks** and select **Suggest subtasks with AI**. Guests see **Sign in for AI suggestions**, which opens the sign-in form. VoxTask sends the task title to Groq. Select the suggestions you want and click **Add selected subtasks**.
 
 If another device saves first, VoxTask keeps your draft in the current tab. You can download it before selecting **Use cloud version**. Pending drafts survive reload in the same tab and are cleared after a successful sync.
 
