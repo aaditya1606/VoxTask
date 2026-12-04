@@ -91,7 +91,8 @@ The local API proxy returned HTTP 200 for health and 401 without a user session.
 - [x] Verify a live call to Groq GPT-OSS 20B through the VoxTask suggestion endpoint using a disposable title and test session. Groq and the VoxTask endpoint returned HTTP 200, and the server validated six suggestions without writing any tasks.
 - [x] Verify live suggestions for short titles with obvious typos, and show distinct guidance for a vague title or suggestions already on the checklist.
 - [ ] Add typed and spoken conversation with context, clarification, and SpeechSynthesis replies.
-- [ ] Support voice edit and reopen, multiple actions, categorization, priority suggestions, daily plans, and task breakdowns.
+- [x] Add typed and spoken task rename and reopen. Browser checks with disposable data covered quoted titles, ambiguous targets, open manual edits, simulated speech, and task details after reload.
+- [ ] Support multiple actions, categorization, priority suggestions, daily plans, and task breakdowns beyond selected subtask suggestions.
 - [ ] Verify service-mediated task changes, approval behavior, deterministic fallback, and language support within the agreed scope.
 
 ## Phase 6 · Productivity

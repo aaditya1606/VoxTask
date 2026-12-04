@@ -34,6 +34,27 @@ test("separates missing task titles from ordinary dictation", () => {
   assert.equal(detectVoiceCommand("Add taskmaster").intent, "unknown");
 });
 
+test("parses reopen and rename commands and rejects ambiguous rename boundaries", () => {
+  assert.deepEqual(detectVoiceCommand("Could you reopen the task named Review notes?"), {
+    intent: "reopen_task", taskTitle: "Review notes",
+  });
+  assert.deepEqual(detectVoiceCommand("Mark Review notes as pending"), {
+    intent: "reopen_task", taskTitle: "Review notes",
+  });
+  assert.equal(detectVoiceCommand("Reopen task").intent, "reopen_task_missing_title");
+  assert.deepEqual(detectVoiceCommand("Rename task Review notes to Review lecture notes"), {
+    intent: "rename_task", taskTitle: "Review notes", newTitle: "Review lecture notes",
+  });
+  assert.deepEqual(detectVoiceCommand('Rename "Send notes to Sam" to "Send notes to Jo"'), {
+    intent: "rename_task", taskTitle: "Send notes to Sam", newTitle: "Send notes to Jo",
+  });
+  assert.deepEqual(detectVoiceCommand('Rename Send notes to Sam to "Send notes to Jo"'), {
+    intent: "rename_task", taskTitle: "Send notes to Sam", newTitle: "Send notes to Jo",
+  });
+  assert.equal(detectVoiceCommand("Rename Send notes to Sam to Send notes to Jo").intent, "rename_task_missing_title");
+  assert.equal(detectVoiceCommand('Rename Review notes to " "').intent, "rename_task_missing_title");
+});
+
 test("keeps normalized exact matches, duplicate matches, and partial safeguards", () => {
   const assignment = { title: "Complete C++ assignment" };
   const milk = { title: "Buy milk" };
@@ -80,7 +101,7 @@ test("recognizes conversational completion and deletion phrases", () => {
 
 test("recovers a uniquely matched title from an alternative for the same action", () => {
   const tasks = [{ id: 1, title: "Buy milk" }];
-  for (const command of ["complete", "delete"]) {
+  for (const command of ["complete", "delete", "reopen"]) {
     const result = getBestVoiceCommand([
       { transcript: `${command} by mill` },
       { transcript: `${command} buy milk` },

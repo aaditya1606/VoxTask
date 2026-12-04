@@ -2,7 +2,7 @@
 
 VoxTask is a simple and modern task management web application that helps users organize their daily activities through both manual input and voice-to-text functionality.
 
-Speak a command to add, complete, delete, or filter tasks. Ordinary dictation fills the manual entry field for review. Spoken deletion asks you to confirm the matched title first.
+Speak a command to add, complete, reopen, rename, delete, or filter tasks. Ordinary dictation fills the manual entry field for review. Spoken deletion asks you to confirm the matched title first.
 
 Built using React and JavaScript, VoxTask focuses on making everyday task management easier and more convenient.
 
@@ -93,7 +93,9 @@ If another device saves first, VoxTask keeps your draft in the current tab. You 
 
 ## Using Voice Input
 
-You can also enter commands in **Type a command** in the Voice Assistant. Press Enter or select **Run command**. Try `Add task buy milk`, `Complete buy milk`, `Show pending tasks`, or `Delete buy milk`. Both typed and spoken delete commands ask you to confirm the matching task.
+You can also enter commands in **Type a command** in the Voice Assistant. Press Enter or select **Run command**. Try `Add task buy milk`, `Complete buy milk`, `Reopen buy milk`, `Rename buy milk to buy oat milk`, `Show pending tasks`, or `Delete buy milk`. Both typed and spoken delete commands ask you to confirm the matching task.
+
+When a title contains “to”, put the titles in quotes when typing, as in `Rename "Send notes to Sam" to "Send notes to Jo"`.
 
 1. Open VoxTask in a supported browser.
 2. Click **Voice** in the sidebar or **Start listening** in the voice assistant.

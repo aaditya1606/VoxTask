@@ -158,13 +158,25 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant 
       return true;
     }
 
-    setActiveFilter("all");
-    if (task.completed) {
-      report(`"${task.title}" is already completed.`);
+    if (command.intent === "rename_task") {
+      if (editingTask?.id === task.id) {
+        report("Save or cancel the open task edit before renaming it by command.");
+        return false;
+      }
+      editTask(task.id, () => ({ title: command.newTitle }));
+      setActiveFilter("all");
+      report(`Renamed “${task.title}” to “${command.newTitle}”.`);
       return true;
     }
-    completeTask(task.id, true);
-    report(`Successfully completed: ${task.title}`);
+
+    setActiveFilter("all");
+    const completed = command.intent === "complete_task";
+    if (task.completed === completed) {
+      report(`"${task.title}" is already ${completed ? "completed" : "pending"}.`);
+      return true;
+    }
+    completeTask(task.id, completed);
+    report(`Successfully ${completed ? "completed" : "reopened"}: ${task.title}`);
     return true;
   }
 
@@ -193,6 +205,8 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant 
         return true;
       case "complete_task":
       case "delete_task":
+      case "reopen_task":
+      case "rename_task":
         return handleMatchingCommand(command, transcript, currentTasks, report, source);
       case "show_tasks":
         setActiveFilter(command.filter);
@@ -209,9 +223,16 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant 
         report(isVoice ? `I heard “${transcript}”. Try “Delete” followed by the full task title.`
           : "Type the full task title after “Delete”.");
         return false;
+      case "reopen_task_missing_title":
+        report(isVoice ? "Say the full task title after “Reopen”." : "Type the full task title after “Reopen”.");
+        return false;
+      case "rename_task_missing_title":
+        report(isVoice ? "Say “Rename [old title] to [new title]”."
+          : 'Try Rename "old title" to "new title".');
+        return false;
       default:
         if (!isVoice) {
-          report("Try “Add task [title]”, “Complete [title]”, “Delete [title]”, or “Show pending tasks”.");
+          report("Try “Add task [title]”, “Complete [title]”, “Reopen [title]”, or “Rename [old title] to [new title]”.");
           return false;
         }
         if (!formCategory) openTaskForm();

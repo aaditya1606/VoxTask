@@ -33,17 +33,15 @@ export function detectVoiceCommand(transcript) {
       : { intent: "add_task_missing_title" };
   }
 
-  // Mark/set a named task as complete/done
+  // Mark/set a named task as complete or pending
   const markMatch = commandText.match(
-    /^(?:please\s+)?(?:mark|set)\s+(?:(?:the|my)\s+)?(.+?)\s+(?:as\s+)?(?:completed|complete|done|finished)$/i,
+    /^(?:please\s+)?(?:mark|set)\s+(?:(?:the|my)\s+)?(.+?)\s+(?:as\s+)?(completed|complete|done|finished|pending)$/i,
   );
 
   if (markMatch) {
     const taskTitle = stripTaskPrefix(markMatch[1]);
-    if (!normalizeTaskTitle(taskTitle)) {
-      return { intent: "complete_task_missing_title" };
-    }
-    return { intent: "complete_task", taskTitle };
+    const intent = markMatch[2].toLowerCase() === "pending" ? "reopen_task" : "complete_task";
+    return normalizeTaskTitle(taskTitle) ? { intent, taskTitle } : { intent: `${intent}_missing_title` };
   }
 
   // Also support: "complete [task title]", "finish [task title]"
@@ -62,6 +60,17 @@ export function detectVoiceCommand(transcript) {
   if (/^(?:please\s+)?(?:complete|finish)$/i.test(commandText)) {
     return { intent: "complete_task_missing_title" };
   }
+
+  const reopenMatch = commandText.match(/^(?:please\s+)?re-?open(?:\s+(?:(?:the|my)\s+)?(.+))?$/i);
+  if (reopenMatch) {
+    const taskTitle = stripTaskPrefix(reopenMatch[1] || "");
+    return normalizeTaskTitle(taskTitle)
+      ? { intent: "reopen_task", taskTitle }
+      : { intent: "reopen_task_missing_title" };
+  }
+
+  const renameMatch = commandText.match(/^(?:please\s+)?rename(?:\s+(.+))?$/i);
+  if (renameMatch) return parseTaskRename(renameMatch[1] || "");
 
   // Delete commands:
   // "delete my C++ assignment", "remove task buy milk",
@@ -85,6 +94,24 @@ export function detectVoiceCommand(transcript) {
 
 function stripTaskPrefix(title) {
   return title.replace(/^task(?:\s+(?:called|named)\b)?(?:\s+|$)/i, "").trim();
+}
+
+function parseTaskRename(input) {
+  const quotedSource = input.match(/^"([^"]+)"\s+to\s+(.+)$/i);
+  const quotedDestination = input.match(/^([^"]+)\s+to\s+("[^"]*")$/i);
+  const quoted = quotedSource ?? quotedDestination;
+  const parts = quoted ? quoted.slice(1) : input.split(/\s+to\s+/i);
+
+  // Without quotes, more than one separator could point to a different task.
+  if (parts.length !== 2 || (!quotedSource && parts[0].includes('"'))) {
+    return { intent: "rename_task_missing_title" };
+  }
+  const taskTitle = quotedSource ? parts[0].trim()
+    : stripTaskPrefix(parts[0].replace(/^(?:the|my)\s+(?=task\b)/i, ""));
+  const newTitle = parts[1].replace(/^"([^"]*)"$/, "$1").trim();
+  return normalizeTaskTitle(taskTitle) && newTitle && !newTitle.includes('"')
+    ? { intent: "rename_task", taskTitle, newTitle }
+    : { intent: "rename_task_missing_title" };
 }
 
 // Check the alternative transcripts supplied by the browser.
@@ -129,7 +156,7 @@ export function getBestVoiceCommand(result, tasks = []) {
     };
 
   const { intent, taskTitle } = selected.command;
-  if (intent !== "complete_task" && intent !== "delete_task") return selected;
+  if (!["complete_task", "delete_task", "reopen_task"].includes(intent)) return selected;
   if (findMatchingTasks(taskTitle, tasks).length) return selected;
 
   // Only recover an unmatched title when the same action points to one task.
