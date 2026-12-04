@@ -128,15 +128,19 @@
   padding-top: 29px;
 }
 
+.time-all,
+.time-slots button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
 .time-all {
   display: block;
   min-height: 36px;
   margin: 0 6px 9px 12px;
   padding: 4px 10px;
-  border: 1px solid #cec1e8;
-  border-radius: 8px;
-  background: #eee7f8;
-  color: inherit;
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -158,25 +162,18 @@
 
 .time-slots button {
   min-height: 38px;
-  padding: 5px 3px;
-  border: 1px solid #cec1e8;
-  border-radius: 12px;
-  color: inherit;
-  background: #eee7f8;
-  text-align: center;
+  padding: 5px 12px;
   font-size: 13px;
   font-weight: 600;
 }
 
-.time-all:hover, .time-slots button:hover { background: #e8dff5; }
-
-.time-all[aria-pressed="true"], .time-slots button[aria-pressed="true"] {
-  border-color: #9d87ca;
-  background: #f7f3fc;
-}
-
+.time-all:hover,
+.time-slots button:hover,
+.time-all[aria-pressed="true"],
 .time-slots button[aria-pressed="true"] {
-  color: var(--ink);
+  color: var(--nav);
+  text-decoration: underline;
+  text-underline-offset: 4px;
   font-weight: 700;
 }
 
@@ -632,7 +629,6 @@
     min-height: 42px;
     flex: none;
     padding: 5px 8px;
-    border-radius: 9px;
     white-space: nowrap;
   }
   .workspace-overview { gap: 12px; }

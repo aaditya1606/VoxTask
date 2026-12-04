@@ -59,7 +59,7 @@ Theme customization remains part of the future workspace settings. Live micropho
 
 - [x] Apply the glass design follow-up, put the VoxTask wordmark above the heading, and support all 24 hours in card scheduling and the time rail. Verify the All time reset, late-hour scheduling and reload, and sidebar voice start and stop at desktop and mobile widths. All 18 regression tests, lint, and the production build passed. Voice verification used simulated recognition events.
 - [x] Give hour buttons a consistent gap and scroll the time rail independently of the board. Use a vertical rail on desktop and a horizontal strip on mobile. Refine the liquid-glass styling with translucent gradients, blur and highlighted edges. Verify both scroll directions and the new panel styles at desktop and 320px widths in Chrome.
-- [x] Make the time rail matte, soften the glass on the main workspace, give the voice assistant, search, and progress a shared neutral surface, and halve the green glow opacity. Verify the styling and both scroll directions in Chrome. All 21 regression tests, lint, and the build passed.
+- [x] Make the time rail matte with plain, clickable time labels, soften the glass on the main workspace, give the voice assistant, search, and progress a shared neutral surface, and halve the green glow opacity. Verify the styling and both scroll directions in Chrome. All 21 regression tests, lint, and the build passed.
 
 ## Phase 3 · Backend and database
 
