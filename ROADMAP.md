@@ -44,6 +44,8 @@ Audit date is 4 December 2026. The starting checkout was clean at `9d811bb` on `
 - [x] Check keyboard submission and visible focus. Compare computed Aurora Glass styles against the baseline at 1200, 360, and 320 pixels, and load `/` on the dev server and production preview.
 - [ ] Test actual speech recognition with a live microphone on localhost or HTTPS. The local browser tests used simulated speech and permission events.
 
+During live use, completion and deletion took several attempts. The follow-up accepts conversational phrasing, uses alternatives for the same action when a title is missing or unmatched, and shows what the browser heard when it cannot act. The 13 regression tests, lint, and production build passed. A Chrome smoke test with in-memory fixtures covered completion, the deletion prompt and cancellation, and feedback for an unmatched title. Live microphone recognition is still pending a retest.
+
 ## Phase 2 · UI redesign
 
 - [ ] Approve branding, design tokens, typography, themes, and interaction patterns with the owner.

@@ -64,3 +64,52 @@ test("prefers a complete alternate command and retains the dictation fallback", 
   assert.equal(dictation.command.intent, "unknown");
   assert.equal(dictation.transcript, "groceries for tomorrow");
 });
+
+test("recognizes conversational completion and deletion phrases", () => {
+  assert.deepEqual(detectVoiceCommand("Could you mark the task called Buy milk as finished?"), {
+    intent: "complete_task",
+    taskTitle: "Buy milk",
+  });
+  assert.deepEqual(detectVoiceCommand("Can you please delete the task named Buy milk?"), {
+    intent: "delete_task",
+    taskTitle: "Buy milk",
+  });
+  assert.equal(detectVoiceCommand("Could you delete the task named?").intent, "delete_task_missing_title");
+  assert.equal(detectVoiceCommand("Can you tell me the weather?").intent, "unknown");
+});
+
+test("recovers a uniquely matched title from an alternative for the same action", () => {
+  const tasks = [{ id: 1, title: "Buy milk" }];
+  for (const command of ["complete", "delete"]) {
+    const result = getBestVoiceCommand([
+      { transcript: `${command} by mill` },
+      { transcript: `${command} buy milk` },
+    ], tasks);
+    assert.equal(result.transcript, `${command} buy milk`);
+  }
+});
+
+test("keeps the initial interpretation when alternatives conflict or change the action", () => {
+  const tasks = [{ id: 1, title: "Buy milk" }, { id: 2, title: "Buy cake" }];
+  for (const alternatives of [
+    ["delete buy milk", "delete buy cake"],
+    ["complete buy milk"],
+  ]) {
+    const result = getBestVoiceCommand(
+      ["delete by mill", ...alternatives].map((transcript) => ({ transcript })),
+      tasks,
+    );
+    assert.equal(result.transcript, "delete by mill");
+  }
+  const duplicates = [{ id: 3, title: "Buy milk" }, ...tasks];
+  const result = getBestVoiceCommand([
+    { transcript: "delete buy milk" },
+    { transcript: "delete buy cake" },
+  ], duplicates);
+  assert.equal(result.transcript, "delete buy milk");
+  const missingTitle = getBestVoiceCommand([
+    { transcript: "delete" },
+    { transcript: "complete buy milk" },
+  ], tasks);
+  assert.equal(missingTitle.command.intent, "delete_task_missing_title");
+});

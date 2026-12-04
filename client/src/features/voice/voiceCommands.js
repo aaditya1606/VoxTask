@@ -3,6 +3,7 @@ export function detectVoiceCommand(transcript) {
     .trim()
     .replace(/\s+/g, " ")
     .replace(/[.!?]+$/, "");
+  const commandText = text.replace(/^(?:can|could|would) you(?: please)?\s+/i, "");
 
   if (!text) {
     return { intent: "unknown", originalText: "" };
@@ -33,12 +34,12 @@ export function detectVoiceCommand(transcript) {
   }
 
   // Mark/set a named task as complete/done
-  const markMatch = text.match(
-    /^(?:please\s+)?(?:mark|set)\s+(?:(?:the|my)\s+)?(.+?)\s+(?:as\s+)?(?:completed|complete|done)$/i,
+  const markMatch = commandText.match(
+    /^(?:please\s+)?(?:mark|set)\s+(?:(?:the|my)\s+)?(.+?)\s+(?:as\s+)?(?:completed|complete|done|finished)$/i,
   );
 
   if (markMatch) {
-    const taskTitle = markMatch[1].trim();
+    const taskTitle = stripTaskPrefix(markMatch[1]);
     if (!normalizeTaskTitle(taskTitle)) {
       return { intent: "complete_task_missing_title" };
     }
@@ -46,54 +47,34 @@ export function detectVoiceCommand(transcript) {
   }
 
   // Also support: "complete [task title]", "finish [task title]"
-  const completeMatch = text.match(
-    /^(?:please\s+)?(?:complete|finish)\s+(?:(?:the|my)\s+)?(?:task\s+)?(.+)$/i,
+  const completeMatch = commandText.match(
+    /^(?:please\s+)?(?:complete|finish)\s+(?:(?:the|my)\s+)?(.+)$/i,
   );
 
   if (completeMatch) {
-    const taskTitle = completeMatch[1].trim();
+    const taskTitle = stripTaskPrefix(completeMatch[1]);
     if (!normalizeTaskTitle(taskTitle)) {
       return { intent: "complete_task_missing_title" };
     }
     return { intent: "complete_task", taskTitle };
   }
 
-  if (/^(?:please\s+)?(?:complete|finish)$/i.test(text)) {
+  if (/^(?:please\s+)?(?:complete|finish)$/i.test(commandText)) {
     return { intent: "complete_task_missing_title" };
   }
 
   // Delete commands:
   // "delete my C++ assignment", "remove task buy milk",
   // "erase the task buy milk", "get rid of buy milk"
-  const deleteMatch = text.match(
-    /^(?:please\s+)?(?:delete|remove|erase)\s+(?:(?:the|my)\s+)?(?:task\s+)?(.+)$/i,
+  const deleteMatch = commandText.match(
+    /^(?:please\s+)?(?:delete|remove|erase|get\s+rid\s+of)(?:\s+(?:(?:the|my)\s+)?(.+))?$/i,
   );
 
   if (deleteMatch) {
-    const taskTitle = deleteMatch[1].trim();
+    const taskTitle = stripTaskPrefix(deleteMatch[1] || "");
     return normalizeTaskTitle(taskTitle)
       ? { intent: "delete_task", taskTitle }
       : { intent: "delete_task_missing_title" };
-  }
-
-  const getRidMatch = text.match(
-    /^(?:please\s+)?get\s+rid\s+of\s+(?:(?:the|my)\s+)?(?:task\s+)?(.+)$/i,
-  );
-
-  if (getRidMatch) {
-    const taskTitle = getRidMatch[1].trim();
-    return normalizeTaskTitle(taskTitle)
-      ? { intent: "delete_task", taskTitle }
-      : { intent: "delete_task_missing_title" };
-  }
-
-  if (
-    /^(?:please\s+)?(?:delete|remove|erase)(?:\s+(?:the|my))?(?:\s+task)?$/i.test(
-      text,
-    ) ||
-    /^(?:please\s+)?get\s+rid\s+of(?:\s+(?:the|my))?(?:\s+task)?$/i.test(text)
-  ) {
-    return { intent: "delete_task_missing_title" };
   }
 
   return {
@@ -102,11 +83,15 @@ export function detectVoiceCommand(transcript) {
   };
 }
 
+function stripTaskPrefix(title) {
+  return title.replace(/^task(?:\s+(?:called|named)\b)?(?:\s+|$)/i, "").trim();
+}
+
 // Check the alternative transcripts supplied by the browser.
 // Alternatives are normally ordered from most to least confident.
 // A later alternative may correctly hear a command word when the first
 // alternative mishears it.
-export function getBestVoiceCommand(result) {
+export function getBestVoiceCommand(result, tasks = []) {
   const alternatives = [];
 
   if (result) {
@@ -124,27 +109,42 @@ export function getBestVoiceCommand(result) {
     }
   }
 
-  // Prefer a complete command with a task title over a command that
-  // was recognized but is missing its task title.
-  const completeCommand = alternatives.find(
-    (alternative) =>
-      alternative.command.intent !== "unknown" &&
-      !alternative.command.intent.endsWith("_missing_title"),
-  );
-
   const recognizedAlternative = alternatives.find(
     (alternative) => alternative.command.intent !== "unknown",
   );
+  const recognizedIntent = recognizedAlternative?.command.intent;
+  // Keep an already-recognized action when asking alternatives for its missing title.
+  const expectedIntent = recognizedIntent?.replace(/_missing_title$/, "");
+  const completeCommand = alternatives.find(
+    (alternative) => alternative.command.intent === expectedIntent,
+  );
 
-  return (
+  const selected =
     completeCommand ||
     recognizedAlternative ||
     alternatives[0] || {
       transcript: "",
       command: { intent: "unknown", originalText: "" },
       confidence: 0,
-    }
+    };
+
+  const { intent, taskTitle } = selected.command;
+  if (intent !== "complete_task" && intent !== "delete_task") return selected;
+  if (findMatchingTasks(taskTitle, tasks).length) return selected;
+
+  // Only recover an unmatched title when the same action points to one task.
+  const candidates = alternatives
+    .filter((alternative) => alternative !== selected && alternative.command.intent === intent)
+    .map((alternative) => ({
+      alternative,
+      matches: findMatchingTasks(alternative.command.taskTitle, tasks),
+    }))
+    .filter(({ matches }) => matches.length > 0);
+  const first = candidates[0];
+  const consistent = first && candidates.every(({ matches }) =>
+    matches.length === 1 && matches[0].id === first.matches[0].id,
   );
+  return consistent ? first.alternative : selected;
 }
 
 // ==========================================

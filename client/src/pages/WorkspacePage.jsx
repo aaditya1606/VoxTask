@@ -6,7 +6,7 @@ import VoiceControls from "../components/VoiceControls.jsx";
 import { filterTasks } from "../features/tasks/taskModel.js";
 import { useTasks } from "../features/tasks/useTasks.js";
 import { useSpeechRecognition } from "../features/voice/useSpeechRecognition.js";
-import { findMatchingTasks } from "../features/voice/voiceCommands.js";
+import { findMatchingTasks, getBestVoiceCommand } from "../features/voice/voiceCommands.js";
 
 export default function WorkspacePage() {
   const { tasks, storageWarning, getTasks, addTask, editTask, deleteTask } = useTasks();
@@ -42,10 +42,10 @@ export default function WorkspacePage() {
     setPendingDeletion((current) => current?.id === id ? null : current);
   }
 
-  function handleMatchingCommand(command, report) {
-    const matches = findMatchingTasks(command.taskTitle, getTasks());
+  function handleMatchingCommand(command, transcript, currentTasks, report) {
+    const matches = findMatchingTasks(command.taskTitle, currentTasks);
     if (matches.length === 0) {
-      report(`I couldn't find a task matching "${command.taskTitle}". Please try saying its full title.`);
+      report(`I heard “${transcript}” but couldn't find that task. Try saying its full title.`);
       return;
     }
     if (matches.length > 1) {
@@ -69,7 +69,13 @@ export default function WorkspacePage() {
     report(`Successfully completed: ${task.title}`);
   }
 
-  function handleVoiceCommand({ command, transcript }, report) {
+  function handleVoiceCommand(result, report) {
+    const currentTasks = getTasks();
+    const { command, transcript } = getBestVoiceCommand(result, currentTasks);
+    if (!transcript) {
+      report("No clear speech detected. Please try again.");
+      return;
+    }
     setMessage("");
     setPendingDeletion(null);
     switch (command.intent) {
@@ -79,7 +85,7 @@ export default function WorkspacePage() {
         break;
       case "complete_task":
       case "delete_task":
-        handleMatchingCommand(command, report);
+        handleMatchingCommand(command, transcript, currentTasks, report);
         break;
       case "show_tasks":
         setActiveFilter(command.filter);
@@ -89,14 +95,14 @@ export default function WorkspacePage() {
         report("Please say the task title after the add-task command.");
         break;
       case "complete_task_missing_title":
-        report("Please say which task to complete. For example: 'Complete voice test task'.");
+        report(`I heard “${transcript}”. Try “Complete” followed by the full task title.`);
         break;
       case "delete_task_missing_title":
-        report("Please say which task to delete. For example: 'Delete voice test task'.");
+        report(`I heard “${transcript}”. Try “Delete” followed by the full task title.`);
         break;
       default:
         setNewTask(transcript);
-        report("Command not recognized. You can still use the recognized text as a manual task.");
+        report(`I heard “${transcript}”. You can use it as a task title or try “Complete [title]” or “Delete [title]”.`);
     }
   }
 

@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { getBestVoiceCommand } from "./voiceCommands.js";
 
 const errorMessages = {
   "not-allowed": "Microphone permission denied. Allow microphone access in your browser settings.",
@@ -11,15 +10,15 @@ const errorMessages = {
   "language-not-supported": "Indian English recognition is not supported by this browser.",
 };
 
-export function useSpeechRecognition(onCommand) {
+export function useSpeechRecognition(onResult) {
   const recognitionRef = useRef(null);
-  const onCommandRef = useRef(onCommand);
+  const onResultRef = useRef(onResult);
   const [status, setStatus] = useState("idle");
   const [voiceMessage, setVoiceMessage] = useState("");
 
   useLayoutEffect(() => {
-    onCommandRef.current = onCommand;
-  }, [onCommand]);
+    onResultRef.current = onResult;
+  }, [onResult]);
 
   useEffect(() => () => {
     const recognition = recognitionRef.current;
@@ -84,12 +83,7 @@ export function useSpeechRecognition(onCommand) {
         const result = event.results?.[event.resultIndex] || event.results?.[0];
         if (result?.isFinal === false) return;
         receivedResult = true;
-        const bestMatch = getBestVoiceCommand(result);
-        if (bestMatch.transcript) {
-          onCommandRef.current(bestMatch, setVoiceMessage);
-        } else {
-          setVoiceMessage("No clear speech detected. Please try again.");
-        }
+        onResultRef.current(result, setVoiceMessage);
       };
 
       recognition.onerror = (event) => {
