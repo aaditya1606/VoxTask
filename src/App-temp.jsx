@@ -93,22 +93,89 @@ function detectVoiceCommand(transcript) {
     return { intent: "complete_task", taskTitle };
   }
 
-  // Delete/remove commands (execution is not enabled yet)
+  // Delete commands:
+  // "delete my C++ assignment", "remove task buy milk",
+  // "erase the task buy milk", "get rid of buy milk"
   const deleteMatch = text.match(
-    /^(?:please\s+)?(?:delete|remove)\s+(?:(?:the|my)\s+)?(?:task\s+)?(.+)$/i,
+    /^(?:please\s+)?(?:delete|remove|erase)\s+(?:(?:the|my)\s+)?(?:task\s+)?(.+)$/i,
   );
 
   if (deleteMatch) {
-    return {
-      intent: "delete_task",
-      taskTitle: deleteMatch[1].trim(),
-    };
+    const taskTitle = deleteMatch[1].trim();
+    return normalizeTaskTitle(taskTitle)
+      ? { intent: "delete_task", taskTitle }
+      : { intent: "delete_task_missing_title" };
+  }
+
+  const getRidMatch = text.match(
+    /^(?:please\s+)?get\s+rid\s+of\s+(?:(?:the|my)\s+)?(?:task\s+)?(.+)$/i,
+  );
+
+  if (getRidMatch) {
+    const taskTitle = getRidMatch[1].trim();
+    return normalizeTaskTitle(taskTitle)
+      ? { intent: "delete_task", taskTitle }
+      : { intent: "delete_task_missing_title" };
+  }
+
+  if (
+    /^(?:please\s+)?(?:delete|remove|erase)(?:\s+(?:the|my))?(?:\s+task)?$/i.test(
+      text,
+    ) ||
+    /^(?:please\s+)?get\s+rid\s+of(?:\s+(?:the|my))?(?:\s+task)?$/i.test(text)
+  ) {
+    return { intent: "delete_task_missing_title" };
   }
 
   return {
     intent: "unknown",
     originalText: text,
   };
+}
+
+// Check the alternative transcripts supplied by the browser.
+// Alternatives are normally ordered from most to least confident.
+// A later alternative may correctly hear a command word when the first
+// alternative mishears it.
+function getBestVoiceCommand(result) {
+  const alternatives = [];
+
+  if (result) {
+    for (let index = 0; index < result.length; index += 1) {
+      const alternative = result[index];
+      const transcript = alternative?.transcript?.trim() || "";
+
+      if (transcript) {
+        alternatives.push({
+          transcript,
+          command: detectVoiceCommand(transcript),
+          confidence: alternative?.confidence ?? 0,
+        });
+      }
+    }
+  }
+
+  // Prefer a complete command with a task title over a command that
+  // was recognized but is missing its task title.
+  const completeCommand = alternatives.find(
+    (alternative) =>
+      alternative.command.intent !== "unknown" &&
+      !alternative.command.intent.endsWith("_missing_title"),
+  );
+
+  const recognizedAlternative = alternatives.find(
+    (alternative) => alternative.command.intent !== "unknown",
+  );
+
+  return (
+    completeCommand ||
+    recognizedAlternative ||
+    alternatives[0] || {
+      transcript: "",
+      command: { intent: "unknown", originalText: "" },
+      confidence: 0,
+    }
+  );
 }
 
 // ==========================================
@@ -223,7 +290,10 @@ function App() {
 
   // Keep the latest task list available to asynchronous speech callbacks.
   const tasksRef = useRef(tasks);
-  tasksRef.current = tasks;
+
+  useEffect(() => {
+    tasksRef.current = tasks;
+  }, [tasks]);
 
   const [newTask, setNewTask] = useState("");
   const [message, setMessage] = useState("");
@@ -407,7 +477,61 @@ function App() {
   }
 
   // ========================================
-  // 11. DELETE TASK MANUALLY
+  // 11. DELETE TASK THROUGH VOICE
+  // ========================================
+
+  function handleVoiceDeleteTask(requestedTitle) {
+    const title = String(requestedTitle || "").trim();
+
+    if (!normalizeTaskTitle(title)) {
+      setVoiceMessage(
+        "I heard a delete command, but not the task name. Try: 'Delete [task title]'.",
+      );
+      return;
+    }
+
+    console.log("Searching for task to delete:", title);
+
+    // Use the latest task list so voice recognition cannot use stale task data.
+    const currentTasks = tasksRef.current;
+    const matchingTasks = findMatchingTasks(title, currentTasks);
+
+    console.log("Tasks matching deletion request:", matchingTasks);
+
+    if (matchingTasks.length === 0) {
+      setVoiceMessage(
+        `I couldn't find a task matching "${title}". Please try its full title.`,
+      );
+      return;
+    }
+
+    if (matchingTasks.length > 1) {
+      setVoiceMessage(
+        `More than one task matches "${title}". Please say the full, unique task title.`,
+      );
+      return;
+    }
+
+    const matchedTask = matchingTasks[0];
+
+    setTasks((previousTasks) =>
+      previousTasks.filter((task) => task.id !== matchedTask.id),
+    );
+
+    if (editingTaskId === matchedTask.id) {
+      setEditingTaskId(null);
+      setEditedTitle("");
+    }
+
+    setActiveFilter("all");
+    setMessage("");
+    setVoiceMessage(`Successfully deleted: ${matchedTask.title}`);
+
+    console.log("Task deleted successfully:", matchedTask.title);
+  }
+
+  // ========================================
+  // 12. DELETE TASK MANUALLY
   // ========================================
 
   function handleDeleteTask(taskId) {
@@ -422,7 +546,7 @@ function App() {
   }
 
   // ========================================
-  // 12. EDIT TASK
+  // 13. EDIT TASK
   // ========================================
 
   function handleStartEdit(task) {
@@ -458,7 +582,7 @@ function App() {
   }
 
   // ========================================
-  // 13. VOICE INPUT AND COMMAND EXECUTION
+  // 14. VOICE INPUT AND COMMAND EXECUTION
   // ========================================
 
   function handleVoiceInput() {
@@ -505,7 +629,7 @@ function App() {
       recognition.lang = "en-IN";
       recognition.continuous = false;
       recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
+      recognition.maxAlternatives = 5;
 
       // Listening starts
       recognition.onstart = () => {
@@ -517,18 +641,27 @@ function App() {
       recognition.onresult = (event) => {
         const result = event.results?.[event.resultIndex] || event.results?.[0];
 
-        const transcript = result?.[0]?.transcript?.trim() || "";
+        // Check multiple browser interpretations if the first one
+        // mishears a command word such as "delete".
+        const bestMatch = getBestVoiceCommand(result);
+        const transcript = bestMatch.transcript;
+        const command = bestMatch.command;
 
         if (!transcript) {
           setVoiceMessage("No clear speech detected. Please try again.");
           return;
         }
 
-        // Detect the user's intention
-        const command = detectVoiceCommand(transcript);
-
-        console.log("Recognized speech:", transcript);
-
+        console.log(
+          "Recognized speech alternatives:",
+          result
+            ? Array.from(result, (alternative) => ({
+                transcript: alternative.transcript,
+                confidence: alternative.confidence,
+              }))
+            : [],
+        );
+        console.log("Selected speech:", transcript);
         console.log("Detected command:", command);
 
         setMessage("");
@@ -556,8 +689,12 @@ function App() {
             break;
 
           case "delete_task":
+            handleVoiceDeleteTask(command.taskTitle);
+            break;
+
+          case "delete_task_missing_title":
             setVoiceMessage(
-              `Delete command detected for "${command.taskTitle}". Deletion will be added in the next feature.`,
+              "Please say which task to delete. For example: 'Delete voice test task'.",
             );
             break;
 
@@ -643,7 +780,7 @@ function App() {
   }
 
   // ========================================
-  // 14. TASK FILTERING
+  // 15. TASK FILTERING
   // ========================================
 
   const filteredTasks = tasks.filter((task) => {
@@ -677,7 +814,7 @@ function App() {
   }
 
   // ========================================
-  // 15. USER INTERFACE
+  // 16. USER INTERFACE
   // ========================================
 
   return (
