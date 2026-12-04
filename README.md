@@ -2,7 +2,7 @@
 
 VoxTask is a simple and modern task management web application that helps users organize their daily activities through both manual input and voice-to-text functionality.
 
-Instead of typing every task, users can speak into the microphone, convert their speech into text, review it, and add it to their task list.
+Speak a command to add, complete, delete, or filter tasks. Ordinary dictation fills the manual entry field for review. Spoken deletion asks you to confirm the matched title first.
 
 Built using React and JavaScript, VoxTask focuses on making everyday task management easier and more convenient.
 
@@ -14,12 +14,14 @@ Built using React and JavaScript, VoxTask focuses on making everyday task manage
 
 ## Features
 
-- **Voice-to-Text Input:** Convert spoken words into text using browser speech recognition.
+- **Voice Commands:** Use browser speech recognition to add, complete, delete, and filter tasks.
+- **Task Board:** Group tasks into cards, browse by date and time, and see live completion totals. Use **Tasks** for a flat list with status filters.
 - **Manual Task Creation:** Add tasks by typing.
 - **Task Completion:** Mark tasks as completed or pending.
-- **Edit Tasks:** Modify existing task titles.
+- **Edit Tasks:** Modify task titles and priorities, or set or clear a due date.
 - **Delete Tasks:** Remove unwanted tasks.
 - **Task Filters:** View all tasks, pending tasks, or completed tasks.
+- **Task Search:** Search by title or category in either view. Board search respects its date and time filters. Use **Search all tasks** to look outside those filters.
 - **LocalStorage Persistence:** Automatically save tasks in the browser so they remain available after refreshing.
 - **Responsive Design:** Clean interface designed for desktop and mobile screens.
 
@@ -30,7 +32,8 @@ Built using React and JavaScript, VoxTask focuses on making everyday task manage
 | React | Building the user interface |
 | JavaScript | Application functionality |
 | Vite | Development server and build tool |
-| CSS | Styling and responsive design |
+| CSS and Tailwind CSS | Task Board styling and utility support |
+| React Router | Workspace routing |
 | Web Speech API | Speech recognition |
 | LocalStorage | Saving tasks in the browser |
 | Git & GitHub | Version control and source code hosting |
@@ -42,8 +45,8 @@ Follow these instructions to run VoxTask locally.
 
 ### Prerequisites
 
-- Node.js
-- npm
+- Node.js 20.19+, 22.13+, or 24+ on a supported release line as specified in the root package.
+- npm with workspace support.
 - A modern browser
 
 ### Installation
@@ -63,7 +66,7 @@ cd VoxTask
 **3. Install dependencies**
 
 ```bash
-npm install
+npm ci
 ```
 
 **4. Start the development server**
@@ -74,22 +77,25 @@ npm run dev
 
 **5. Open the application**
 
-Visit the local URL displayed in your terminal, usually:
+Visit the local URL shown in the terminal, usually `http://localhost:5173/`. Run the commands from the repository root. The frontend lives in `client/`, and the production output goes to root `dist/`. New Tailwind utilities use the `tw:` prefix.
 
-```text
-http://localhost:5173/
-```
+### Account sign-in and sync
+
+Follow the [server setup](server/README.md) to configure the client and API. Run `npm.cmd run dev:api` in one terminal and `npm.cmd run dev -- --port 5173 --strictPort` in another. Open `http://localhost:5173/` and expand **Sign in to sync** to register or sign in.
+
+An account workspace is separate from the guest workspace. To copy existing browser tasks and cards, open VoxTask at the address where you originally saved them, sign in, and select **Import browser tasks** in an empty cloud workspace. The browser copy stays available after signing out. Other devices read the saved cloud workspace after signing in. Select **Refresh from cloud** if it is already open.
+
+If another device saves first, VoxTask keeps your draft in the current tab. You can download it before selecting **Use cloud version**. Pending drafts survive reload in the same tab and are cleared after a successful sync.
 
 ## Using Voice Input
 
 1. Open VoxTask in a supported browser.
-2. Click the microphone button.
+2. Click **Voice** in the sidebar or **Start listening** in the voice assistant.
 3. Allow microphone access when prompted.
-4. Speak the task you want to add.
-5. Review the converted text.
-6. Click **Add Task** to save it.
+4. Try “Add a task called buy milk,” “Complete buy milk,” “Show my pending tasks,” or “Delete buy milk.” Review and confirm the named task before a spoken deletion takes effect.
+5. For dictation, speak the task title without a command, review the text in the manual field, and click **Add task**.
 
-The current voice recognition language is Indian English (`en-IN`).
+Speech recognition uses Indian English (`en-IN`) and requires a secure origin such as localhost or HTTPS.
 
 Browser support for speech recognition varies. Some browsers use an online speech recognition service, so an internet connection may be required. Manual task entry remains available as a fallback.
 
@@ -105,6 +111,24 @@ This means:
 - Tasks are not synchronized between different devices or browsers.
 
 Clearing the browser's site data can remove locally stored tasks.
+
+Each origin has its own task list, so a different host, scheme, or port may show different data. If saved records are malformed, VoxTask keeps the original `voxtask_tasks` value and displays any valid records it can read. Export that value using your browser's storage tools before repairing it. Changes made in that session stay in memory until the saved data has been repaired and the page reloaded.
+
+Board cards use the task category for grouping. Create a card with **Add card**, use its **Add task** action to add items, and open its schedule to assign an optional date or hour. The horizontal date strip runs from today through the same date next month. Pick a date outside the current range to start a new strip from that date. The scrollable time rail covers all 24 hours. Select **All time** to show cards at any hour on the selected date. Card schedules use their own browser storage key. Unscheduled cards remain visible while you browse.
+
+Use **Delete card** and confirm to remove a card and its schedule. Its tasks move to **General**, or to **Unsorted** when you delete General. Their task details and completion status carry over.
+
+A task due date is independent of its card schedule. Pending tasks with a due date before today show as overdue. Existing tasks without a due date remain readable.
+
+Edit a task and choose **Card** to move it to another card, including an empty one. In **My Tasks**, use **Sort by** to list tasks by earliest due date, highest priority, or title. Tasks without a due date appear last when sorting by date.
+
+In **My Tasks**, filter by priority or due date alongside search and status. **Overdue** shows incomplete tasks past their due date. **Next 7 days** covers tomorrow through seven days from today. **Clear filters** resets status, priority, and due date while keeping the search text and sort order.
+
+- Use **Rename** on a board card to update its name and task assignments while retaining its schedule.
+- Open **Subtasks** under a task to add and check off checklist items.
+- Choose **Repeat** and a due date when adding or editing a task. Completing a repeating task creates its next scheduled occurrence and resets its checklist.
+- Use **Undo** after deleting a task to restore the most recent task deleted in the current tab.
+- Open **Agenda** to browse the monthly calendar, see scheduled cards and tasks due on the selected date, and review overdue and upcoming tasks.
 
 ## Production Build
 
@@ -126,11 +150,13 @@ To check code quality using ESLint, run:
 npm run lint
 ```
 
+Run the task, storage, and voice command regression tests with `npm test`.
+
 ## Future Improvements
 
 Some features planned for future versions include:
 
-- Smart voice commands for adding, editing and deleting tasks.
+- Conversational commands for editing and reopening tasks.
 - Automatic priority detection.
 - Task reminders and deadlines.
 - Hindi and Hinglish voice support.

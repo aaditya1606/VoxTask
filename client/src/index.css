@@ -1,0 +1,43 @@
+
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+
+:root {
+  font-family: Inter, Arial, sans-serif;
+  color: #24314d;
+  background: #f4f3fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button, summary { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid #5441d8;
+  outline-offset: 2px;
+}
+
+.workspace-navigation :focus-visible { outline-color: white; }
+
+#root {
+  min-height: 100vh;
+}
