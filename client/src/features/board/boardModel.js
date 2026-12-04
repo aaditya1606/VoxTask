@@ -41,6 +41,25 @@ export function cardIsVisible(card, date, hour) {
   return (!card.date || card.date === date) && (!hour || !card.hour || card.hour === hour);
 }
 
+export function cardDeletionDestination(name) {
+  return name.toLowerCase() === "general" ? "Unsorted" : "General";
+}
+
+export function deleteCardKeepingTasks(name, tasks, { saveTaskList, removeCard }) {
+  const destination = cardDeletionDestination(name);
+  const taskCount = tasks.filter((task) => task.category === name).length;
+  if (taskCount) {
+    const movedTasks = tasks.map((task) =>
+      task.category === name ? { ...task, category: destination } : task,
+    );
+    if (!saveTaskList(movedTasks)) return { status: "move-failed" };
+  }
+
+  if (removeCard(name)) return { status: "deleted", destination, taskCount };
+  if (taskCount && !saveTaskList(tasks)) return { status: "tasks-moved", destination };
+  return { status: "delete-failed" };
+}
+
 export function loadBoardCards(storage) {
   const raw = storage.getItem(BOARD_STORAGE_KEY);
   if (raw === null) return [];

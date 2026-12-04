@@ -5,6 +5,7 @@ import {
   boardGroups,
   boardHours,
   cardIsVisible,
+  deleteCardKeepingTasks,
   loadBoardCards,
   localDateKey,
 } from "../client/src/features/board/boardModel.js";
@@ -65,4 +66,54 @@ test("board settings reject impossible dates, unknown times, and duplicate names
   assert.throws(() => read([{ ...card, date: "2026-02-29" }]), /Invalid saved board cards/);
   assert.throws(() => read([{ ...card, hour: "10:30" }]), /Invalid saved board cards/);
   assert.throws(() => read([card, card]), /Invalid saved board cards/);
+});
+
+test("deleting a card moves its tasks without losing their details", () => {
+  const tasks = [
+    { id: 1, title: "Finish draft", category: "Study", completed: true, priority: "High", dueDate: "2026-12-07" },
+    { id: 2, title: "Plan tomorrow", category: "Personal", completed: false, priority: "Low" },
+  ];
+  let saved;
+  let removed;
+  const result = deleteCardKeepingTasks("Study", tasks, {
+    saveTaskList(next) { saved = next; return true; },
+    removeCard(name) { removed = name; return true; },
+  });
+  assert.deepEqual(result, { status: "deleted", destination: "General", taskCount: 1 });
+  assert.equal(removed, "Study");
+  assert.deepEqual(saved, [{ ...tasks[0], category: "General" }, tasks[1]]);
+  assert.equal(tasks[0].category, "Study");
+  assert.equal(deleteCardKeepingTasks("General", saved, {
+    saveTaskList(next) { assert.equal(next[0].category, "Unsorted"); return true; },
+    removeCard() { return true; },
+  }).destination, "Unsorted");
+});
+
+test("deleting an empty card does not write the task list", () => {
+  const result = deleteCardKeepingTasks("Empty", [], {
+    saveTaskList() { assert.fail("An empty card has no tasks to save"); },
+    removeCard(name) { assert.equal(name, "Empty"); return true; },
+  });
+  assert.deepEqual(result, { status: "deleted", destination: "General", taskCount: 0 });
+});
+
+test("a task storage failure prevents the card write, and a card storage failure restores task categories", () => {
+  const tasks = [{ id: 1, category: "Study" }];
+  assert.equal(deleteCardKeepingTasks("Study", tasks, {
+    saveTaskList() { return false; },
+    removeCard() { assert.fail("Keep the card when the task move cannot be saved"); },
+  }).status, "move-failed");
+
+  const writes = [];
+  assert.equal(deleteCardKeepingTasks("Study", tasks, {
+    saveTaskList(next) { writes.push(next); return true; },
+    removeCard() { return false; },
+  }).status, "delete-failed");
+  assert.deepEqual(writes, [[{ id: 1, category: "General" }], tasks]);
+
+  let attempts = 0;
+  assert.deepEqual(deleteCardKeepingTasks("Study", tasks, {
+    saveTaskList() { return ++attempts === 1; },
+    removeCard() { return false; },
+  }), { status: "tasks-moved", destination: "General" });
 });

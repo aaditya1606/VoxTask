@@ -14,18 +14,33 @@ export function useTasks() {
     return latestTasks.current;
   }
 
-  function updateTasks(update) {
-    const nextTasks = update(latestTasks.current);
-    latestTasks.current = nextTasks;
-    setTasks(nextTasks);
-
-    if (initial.warning) return;
+  function persistTasks(nextTasks) {
+    if (initial.warning) return false;
     try {
       saveTasks(getStorage, nextTasks);
       setWriteError("");
+      return true;
     } catch {
       setWriteError("Changes could not be saved in this browser. Keep this tab open to retain them.");
+      return false;
     }
+  }
+
+  function applyTasks(nextTasks) {
+    latestTasks.current = nextTasks;
+    setTasks(nextTasks);
+  }
+
+  function updateTasks(update) {
+    const nextTasks = update(latestTasks.current);
+    applyTasks(nextTasks);
+    persistTasks(nextTasks);
+  }
+
+  function saveTaskList(nextTasks) {
+    if (!persistTasks(nextTasks)) return false;
+    applyTasks(nextTasks);
+    return true;
   }
 
   function addTask(title, category, details) {
@@ -43,5 +58,7 @@ export function useTasks() {
     updateTasks((current) => current.filter((task) => task.id !== id));
   }
 
-  return { tasks, storageWarning: initial.warning || writeError, getTasks, addTask, editTask, deleteTask };
+  return {
+    tasks, storageWarning: initial.warning || writeError, getTasks, addTask, editTask, deleteTask, saveTaskList,
+  };
 }

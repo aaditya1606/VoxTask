@@ -482,21 +482,55 @@
 .card-schedule label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; }
 .card-schedule :is(input, select) { width: 146px; }
 
-.card-add-task {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 17px;
-  border: 0;
+.board-card-footer {
+  display: flex;
   border-radius: 0 0 24px 24px;
-  color: white;
+  overflow: hidden;
   background: linear-gradient(110deg, #6e51d6, #4f39c9 72%, #5c45d0);
-  text-align: left;
+  color: white;
+}
+
+.board-card-footer button {
+  min-height: 44px;
+  border: 0;
+  color: inherit;
+  background: transparent;
   font-size: 13px;
   font-weight: 600;
 }
 
-.card-add-task:hover { background: #4331bd; }
+.card-add-task { flex: 1; padding: 9px 17px; text-align: left; }
+.card-delete { flex: none; padding: 9px 14px; }
+.board-card-footer button:hover { background: #4331bd; }
+.board-card-footer button:focus-visible { outline-color: white; outline-offset: -4px; }
+.board-message { margin: 0 0 12px; color: var(--ink); font-size: 13px; }
+
+.card-delete-dialog {
+  width: min(440px, calc(100% - 32px));
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
+  background: #fcfbfe;
+  box-shadow: 0 15px 40px #38276e45;
+}
+
+.card-delete-dialog::backdrop { background: #21163f66; }
+.card-delete-dialog h2 { margin: 0 0 9px; font-size: 20px; overflow-wrap: anywhere; }
+.card-delete-dialog p { margin: 0; font-size: 14px; line-height: 1.5; }
+.card-delete-dialog .input-message { margin-top: 9px; }
+.card-delete-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.confirm-card-delete {
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 0;
+  border-radius: 12px;
+  color: white;
+  background: #a5322f;
+  font-size: 13px;
+  font-weight: 600;
+}
+.confirm-card-delete:hover { background: #892522; }
 .add-card-button, .add-card-form { margin-top: 16px; }
 .add-card-form .input-message { flex-basis: 100%; }
 .empty-state { margin: 12px 0; color: var(--muted); font-size: 13px; }

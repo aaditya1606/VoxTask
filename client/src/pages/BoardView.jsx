@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useOutletContext } from "react-router";
 import TaskList from "../components/TaskList.jsx";
 import {
-  boardGroups, boardHours, cardIsVisible,
+  boardGroups, boardHours, cardDeletionDestination, cardIsVisible,
 } from "../features/board/boardModel.js";
 import { filterTasks } from "../features/tasks/taskModel.js";
 
@@ -37,7 +37,7 @@ function CardSchedule({ card, onSave }) {
   );
 }
 
-function BoardCard({ card, taskListProps, onSchedule, onAddTask }) {
+function BoardCard({ card, taskListProps, onSchedule, onAddTask, onDelete }) {
   return (
     <article className="board-card">
       <div className="board-card-content">
@@ -53,26 +53,72 @@ function BoardCard({ card, taskListProps, onSchedule, onAddTask }) {
           emptyMessage={card.tasks.length ? undefined : "No tasks in this card."}
         />
       </div>
-      <button
-        type="button"
-        className="card-add-task"
-        onClick={() => onAddTask(card.name)}
-        aria-label={`Add task to ${card.name}`}
-      >
-        + Add task
-      </button>
+      <div className="board-card-footer">
+        <button
+          type="button"
+          className="card-add-task"
+          onClick={() => onAddTask(card.name)}
+          aria-label={`Add task to ${card.name}`}
+        >
+          + Add task
+        </button>
+        <button type="button" className="card-delete" onClick={() => onDelete(card.name)} aria-label={`Delete card ${card.name}`}>
+          Delete card
+        </button>
+      </div>
     </article>
+  );
+}
+
+function DeleteCardDialog({ card, error, onCancel, onConfirm }) {
+  const dialogRef = useRef(null);
+  const count = card.tasks.length;
+  const destination = cardDeletionDestination(card.name);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="card-delete-dialog"
+      aria-labelledby="card-delete-title"
+      aria-describedby="card-delete-description"
+      onCancel={(event) => {
+        event.preventDefault();
+        onCancel();
+      }}
+    >
+      <h2 id="card-delete-title">Delete {card.name}?</h2>
+      <p id="card-delete-description">
+        {count
+          ? `Move ${count} ${count === 1 ? "task" : "tasks"} to ${destination} and remove this card and its schedule.`
+          : "Remove this empty card and its schedule."}
+      </p>
+      {error && <p className="input-message" role="alert">{error}</p>}
+      <div className="card-delete-actions">
+        <button type="button" className="secondary-button" onClick={onCancel} autoFocus>Cancel</button>
+        <button type="button" className="confirm-card-delete" onClick={onConfirm}>Delete card</button>
+      </div>
+    </dialog>
   );
 }
 
 export default function BoardView() {
   const {
-    tasks, taskListProps, date, hour, boardCards, searchQuery, openTaskForm, viewSchedule,
+    tasks, taskListProps, date, hour, boardCards, searchQuery, openTaskForm, viewSchedule, deleteBoardCard,
   } = useOutletContext();
   const { cards, saveCard, warning } = boardCards;
   const [addingCard, setAddingCard] = useState(false);
   const [cardError, setCardError] = useState("");
+  const [pendingCardName, setPendingCardName] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [cardMessage, setCardMessage] = useState("");
   const groups = boardGroups(tasks, cards);
+  const pendingCard = groups.find((card) => card.name === pendingCardName);
   const searching = Boolean(searchQuery.trim());
   const visibleCards = groups
     .filter((card) => cardIsVisible(card, date, hour))
@@ -100,9 +146,24 @@ export default function BoardView() {
     viewSchedule(card.date || date, card.hour);
   }
 
+  function confirmCardDeletion() {
+    const { status, destination, taskCount } = deleteBoardCard(pendingCardName);
+    if (status === "deleted") {
+      const moved = taskCount ? ` Moved ${taskCount} ${taskCount === 1 ? "task" : "tasks"} to ${destination}.` : "";
+      setCardMessage(`Deleted ${pendingCardName}.${moved}`);
+      setPendingCardName(null);
+      requestAnimationFrame(() => document.getElementById("task-board")?.focus());
+      return;
+    }
+    if (status === "move-failed") setDeleteError("Couldn't save the task move. Please try again.");
+    else if (status === "tasks-moved") setDeleteError(`Tasks moved to ${destination}. Try deleting the remaining card again.`);
+    else setDeleteError("Couldn't save the card deletion. Please try again.");
+  }
+
   return (
-    <section className="board-section" aria-label="Task board">
+    <section id="task-board" className="board-section" aria-label="Task board" tabIndex={-1}>
       {warning && <p className="input-message" role="alert">{warning}</p>}
+      {cardMessage && <p className="board-message" role="status">{cardMessage}</p>}
       {visibleCards.length === 0 && (
         <p className="empty-state" role="status">
           {searching ? "No tasks match your search in this board view." : "No cards for this date and time."}
@@ -121,6 +182,10 @@ export default function BoardView() {
                 taskListProps={taskListProps}
                 onSchedule={scheduleCard}
                 onAddTask={openTaskForm}
+                onDelete={(name) => {
+                  setPendingCardName(name);
+                  setDeleteError("");
+                }}
               />
             ))}
           </div>
@@ -145,6 +210,14 @@ export default function BoardView() {
           setCardError("");
           setAddingCard(true);
         }}>+ Add card</button>
+      )}
+      {pendingCard && (
+        <DeleteCardDialog
+          card={pendingCard}
+          error={deleteError}
+          onCancel={() => setPendingCardName(null)}
+          onConfirm={confirmCardDeletion}
+        />
       )}
     </section>
   );

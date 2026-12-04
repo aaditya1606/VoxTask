@@ -4,7 +4,7 @@ import { DateStrip, TimeRail } from "../components/BoardCalendar.jsx";
 import TaskForm from "../components/TaskForm.jsx";
 import TaskProgress from "../components/TaskProgress.jsx";
 import VoiceControls from "../components/VoiceControls.jsx";
-import { boardDate, boardRangeEnd, localDateKey } from "../features/board/boardModel.js";
+import { boardDate, boardRangeEnd, deleteCardKeepingTasks, localDateKey } from "../features/board/boardModel.js";
 import { useBoardCards } from "../features/board/useBoardCards.js";
 import { taskDetails } from "../features/tasks/taskModel.js";
 import { useTasks } from "../features/tasks/useTasks.js";
@@ -23,7 +23,7 @@ function readTaskDetails(form, fallbackPriority) {
 }
 
 export default function WorkspacePage() {
-  const { tasks, storageWarning, getTasks, addTask, editTask, deleteTask } = useTasks();
+  const { tasks, storageWarning, getTasks, addTask, editTask, deleteTask, saveTaskList } = useTasks();
   const boardCards = useBoardCards();
   const [newTask, setNewTask] = useState("");
   const [message, setMessage] = useState("");
@@ -81,6 +81,15 @@ export default function WorkspacePage() {
     deleteTask(id);
     setEditingTask((current) => current?.id === id ? null : current);
     setPendingDeletion((current) => current?.id === id ? null : current);
+  }
+
+  function deleteBoardCard(name) {
+    const result = deleteCardKeepingTasks(name, getTasks(), {
+      saveTaskList,
+      removeCard: boardCards.removeCard,
+    });
+    if (result.status === "deleted" && formCategory === name) setFormCategory(result.destination);
+    return result;
   }
 
   function handleMatchingCommand(command, transcript, currentTasks, report) {
@@ -288,7 +297,7 @@ export default function WorkspacePage() {
           </button>
         )}
         <Outlet context={{
-          tasks, date, hour, boardCards, taskListProps, searchQuery, setActiveFilter, openTaskForm,
+          tasks, date, hour, boardCards, taskListProps, searchQuery, setActiveFilter, openTaskForm, deleteBoardCard,
           viewSchedule: (day, time) => {
             selectDate(day);
             setHour(time);

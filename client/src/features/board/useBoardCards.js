@@ -12,24 +12,36 @@ export function useBoardCards() {
   const [cards, setCards] = useState(initial.cards);
   const [writeFailed, setWriteFailed] = useState(false);
 
+  function persistCards(nextCards) {
+    if (initial.protected) return false;
+    try {
+      window.localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(nextCards));
+      setWriteFailed(false);
+      return true;
+    } catch {
+      setWriteFailed(true);
+      return false;
+    }
+  }
+
   function saveCard(card) {
     const nextCards = cards.some((current) => current.name === card.name)
       ? cards.map((current) => current.name === card.name ? card : current)
       : [...cards, card];
     setCards(nextCards);
-    if (initial.protected) return;
+    persistCards(nextCards);
+  }
 
-    try {
-      window.localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(nextCards));
-      setWriteFailed(false);
-    } catch {
-      setWriteFailed(true);
-    }
+  function removeCard(name) {
+    const nextCards = cards.filter((card) => card.name !== name);
+    if (!persistCards(nextCards)) return false;
+    setCards(nextCards);
+    return true;
   }
 
   const warning = initial.protected
     ? "VoxTask couldn't read the saved cards. Changes to cards will only last for this session."
     : writeFailed ? "VoxTask couldn't save your card changes in this browser." : "";
 
-  return { cards, saveCard, warning };
+  return { cards, saveCard, removeCard, warning };
 }

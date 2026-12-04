@@ -108,6 +108,8 @@ Each origin has its own task list, so a different host, scheme, or port may show
 
 Board cards use the task category for grouping. Create a card with **Add card**, use its **Add task** action to add items, and open its schedule to assign an optional date or hour. The horizontal date strip runs from today through the same date next month. Pick a date outside the current range to start a new strip from that date. The scrollable time rail covers all 24 hours. Select **All time** to show cards at any hour on the selected date. Card schedules use their own browser storage key. Unscheduled cards remain visible while you browse.
 
+Use **Delete card** and confirm to remove a card and its schedule. Its tasks move to **General**, or to **Unsorted** when you delete General. Their task details and completion status carry over.
+
 A task due date is independent of its card schedule. Pending tasks with a due date before today show as overdue. Existing tasks without a due date remain readable.
 
 ## 📦 Production Build
