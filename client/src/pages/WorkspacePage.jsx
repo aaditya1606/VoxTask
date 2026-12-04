@@ -27,6 +27,7 @@ export default function WorkspacePage() {
   const [newTask, setNewTask] = useState("");
   const [message, setMessage] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
+  const [taskFilters, setTaskFilters] = useState({ priority: "", due: "" });
   const [taskSort, setTaskSort] = useState("default");
   const [searchQuery, setSearchQuery] = useState("");
   const [taskMoveMessage, setTaskMoveMessage] = useState("");
@@ -316,7 +317,7 @@ export default function WorkspacePage() {
         )}
         <Outlet context={{
           tasks, date, hour, boardCards, taskListProps, searchQuery, setActiveFilter, taskSort, setTaskSort,
-          openTaskForm, deleteBoardCard,
+          taskFilters, setTaskFilters, openTaskForm, deleteBoardCard,
           viewSchedule: (day, time) => {
             selectDate(day);
             setHour(time);

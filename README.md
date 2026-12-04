@@ -114,6 +114,8 @@ A task due date is independent of its card schedule. Pending tasks with a due da
 
 Edit a task and choose **Card** to move it to another card, including an empty one. In **My Tasks**, use **Sort by** to list tasks by earliest due date, highest priority, or title. Tasks without a due date appear last when sorting by date.
 
+In **My Tasks**, filter by priority or due date alongside search and status. **Overdue** shows incomplete tasks past their due date. **Next 7 days** covers tomorrow through seven days from today. **Clear filters** resets status, priority, and due date while keeping the search text and sort order.
+
 ## 📦 Production Build
 
 To generate an optimized production build, run:

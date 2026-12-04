@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  createTask, filterTasks, isTaskOverdue, sampleTasks, sortTasks, taskDetails,
+  createTask, filterTaskDetails, filterTasks, isTaskOverdue, sampleTasks, sortTasks, taskDetails,
 } from "../client/src/features/tasks/taskModel.js";
 import { loadTasks, saveTasks, TASK_STORAGE_KEY } from "../client/src/features/tasks/taskStorage.js";
 
@@ -92,4 +92,36 @@ test("sorts by due date, priority, and title without changing stored order", () 
   assert.deepEqual(ids("priority"), [1, 2, 3, 4]);
   assert.deepEqual(ids("title"), [2, 3, 4, 1]);
   assert.deepEqual(ids("default"), [1, 2, 3, 4]);
+});
+
+test("priority and overdue filters compose with task status and title search", () => {
+  const tasks = [
+    { id: 1, title: "Review draft", category: "Study", priority: "High", dueDate: "2026-12-30", completed: false },
+    { id: 2, title: "Review notes", category: "Study", priority: "high", dueDate: "2026-12-30", completed: false },
+    { id: 3, title: "Review outline", category: "Study", priority: "High", dueDate: "2026-12-30", completed: true },
+    { id: 4, title: "Review report", category: "Study", priority: "Low", dueDate: "2026-12-30", completed: false },
+  ];
+  const filtered = filterTaskDetails(filterTasks(tasks, "pending", "review"), { priority: "High", due: "overdue" }, "2026-12-31");
+  assert.deepEqual(filtered.map((task) => task.id), [1, 2]);
+  assert.deepEqual(
+    filterTaskDetails(tasks, { priority: "High", due: "overdue" }, "2026-12-31").map((task) => task.id),
+    [1, 2],
+  );
+});
+
+test("due date filters distinguish today, the next seven days, and undated tasks across years", () => {
+  const tasks = [
+    { id: 1, dueDate: "2026-12-31" },
+    { id: 2, dueDate: "2027-01-01" },
+    { id: 3, dueDate: "2027-01-07" },
+    { id: 4, dueDate: "2027-01-08" },
+    { id: 5, dueDate: "" },
+    { id: 6, dueDate: "invalid" },
+    { id: 7 },
+  ];
+  const ids = (due) => filterTaskDetails(tasks, { due }, "2026-12-31").map((task) => task.id);
+  assert.deepEqual(ids("today"), [1]);
+  assert.deepEqual(ids("next-week"), [2, 3]);
+  assert.deepEqual(ids("undated"), [5, 6, 7]);
+  assert.deepEqual(ids(""), [1, 2, 3, 4, 5, 6, 7]);
 });

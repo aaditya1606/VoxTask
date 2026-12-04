@@ -1,4 +1,4 @@
-import { isLocalDateKey, localDateKey } from "../../lib/localDate.js";
+import { isLocalDateKey, localDateKey, parseLocalDate } from "../../lib/localDate.js";
 
 export const taskPriorities = ["Low", "Medium", "High"];
 const taskTitleOrder = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
@@ -61,6 +61,31 @@ export function filterTasks(tasks, filter, query = "") {
     const text = `${task.title} ${task.category}`.normalize("NFKC").toLowerCase();
     return terms.every((term) => text.includes(term));
   });
+}
+
+export function filterTaskDetails(tasks, { priority, due }, today = localDateKey(new Date())) {
+  const byPriority = priority
+    ? tasks.filter((task) => task.priority.toLowerCase() === priority.toLowerCase())
+    : tasks;
+
+  switch (due) {
+    case "overdue":
+      return byPriority.filter((task) => isTaskOverdue(task, today));
+    case "today":
+      return byPriority.filter((task) => task.dueDate === today);
+    case "next-week": {
+      const lastDate = parseLocalDate(today);
+      lastDate.setDate(lastDate.getDate() + 7);
+      const end = localDateKey(lastDate);
+      return byPriority.filter((task) =>
+        isLocalDateKey(task.dueDate) && task.dueDate > today && task.dueDate <= end,
+      );
+    }
+    case "undated":
+      return byPriority.filter((task) => !isLocalDateKey(task.dueDate));
+    default:
+      return byPriority;
+  }
 }
 
 export function sortTasks(tasks, order) {
