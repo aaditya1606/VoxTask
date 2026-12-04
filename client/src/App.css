@@ -184,12 +184,6 @@
   color: #8766d9;
 }
 
-.input-placeholder {
-  flex: 1;
-  color: #a19bab;
-  font-size: 13px;
-}
-
 .add-button {
   border: none;
   background: #7855dc;
@@ -299,12 +293,14 @@
 
 .task-details {
   flex: 1;
+  min-width: 0;
 }
 
 .task-details p {
   margin: 0 0 5px;
   font-size: 13px;
   font-weight: 550;
+  overflow-wrap: anywhere;
 }
 
 .task-details span {
@@ -337,13 +333,6 @@
 .priority.low {
   color: #588e72;
   background: #eaf7ef;
-}
-
-.task-menu {
-  color: #aaa4b2;
-  letter-spacing: 2px;
-  font-size: 13px;
-  margin-left: 7px;
 }
 
 .footer {
@@ -433,20 +422,6 @@
   color: #c65d70;
   font-size: 12px;
   margin: 7px 0 0 12px;
-}
-
-.edit-button {
-  background: #f0ebfb;
-  color: #7855dc;
-  border: none;
-  padding: 7px 13px;
-  border-radius: 7px;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.edit-button:hover {
-  background: #e7defb;
 }
 
 .edit-task-form {
@@ -580,9 +555,18 @@
 
 /* Keyboard accessibility */
 .task-actions button:focus-visible,
-.edit-task-form button:focus-visible {
+.edit-task-form button:focus-visible,
+.task-checkbox:focus-visible,
+.filter:focus-visible,
+.add-button:focus-visible,
+.task-input:focus-visible {
   outline: 2px solid #7855dc;
   outline-offset: 3px;
+}
+
+.voice-confirmation {
+  flex-wrap: wrap;
+  margin-top: 8px;
 }
 
 /* Interactive microphone button */

@@ -1,0 +1,83 @@
+# VoxTask roadmap
+
+## Baseline and progress
+
+Audit date is 4 December 2026. The starting checkout was clean at `9d811bb` on `level-2-smart-commands`.
+
+- [x] Inventory the tracked repository and inspect the frontend, configuration, dependency manifest and lockfile, styling, assets, and README.
+- [x] Verify lint and a production build with the installed dependencies on Node `v26.13.1` and npm `11.20.0`. The locked React version is `19.3.1` and the build used Vite `8.3.8`. The build used a temporary output path and emitted the expected warning about an output directory outside the project root.
+- [x] Exercise command helpers from the current source with synthetic alternatives and task lists. Verify representative add, complete, delete, and filter parsing, unique partial matching, and multiple matches for duplicate normalized titles. Reproduce the parser and matching issues below.
+- [x] Document permanent instructions, product architecture, and the foundation plan.
+- [x] Obtain Phase 1 approval, including targeted correctness fixes and confirmation for every spoken deletion.
+- [x] Tag the pre-foundation commit locally as `voxtask-pre-phase-1`. Run `git show voxtask-pre-phase-1` to inspect it, or use `git archive voxtask-pre-phase-1` to recover a source snapshot into a separate directory.
+- [x] Reinstall and build the tagged baseline in a clean temporary directory. The original checkout had a locked native dependency.
+
+## Baseline findings
+
+| Priority | Finding | Proposed milestone |
+| --- | --- | --- |
+| High | The word-containment fallback tests whether every word of the stored title appears in the request. A stored title such as `!!!` normalizes to zero words and satisfies this test for an unrelated query like `buy milk`. ASCII-only normalization can produce the same empty form for non-Latin titles. A unique match reaches immediate voice deletion or completion. | Phase 1 regression case and targeted guard, subject to approval. Broader language support belongs in Phase 5. |
+| High | Alternative selection can prefer a low-confidence delete command over higher-confidence dictation. With synthetic alternatives at `0.98` for dictation and `0.05` for deletion, the parser selected deletion. Ambiguity checks cover task matches. A unique wrong command can still delete a task with no undo. Existing debug logs also expose transcripts and task names in the browser console. | Decide the Phase 1 deletion policy. Remove transcript and task-title debug logging during the approved cleanup. Add general undo in Phase 4. |
+| Medium | LocalStorage checks only that the parsed value is an array. A record with a missing priority can fail when the view calls `toLowerCase()`. Unreadable data falls back to samples and the persistence effect can overwrite it. Write failures are logged without user feedback. | Add legacy-data regression cases and a preservation rule in Phase 1. Plan cloud import, validation, and rollback in Phase 3. |
+| Medium | `App-temp.jsx` couples rendering, voice lifecycle, commands, storage, filters, and task mutations. Manual and voice creation duplicate defaults and use `Date.now()` IDs, so two creations in the same millisecond can collide. | Split responsibilities in Phase 1 and share task construction. Consider collision-safe IDs as a scoped fix that accepts existing numeric IDs. |
+| Medium | Pure helper checks reproduced `Add taskmaster` parsing as an add command and bare `complete` falling back to dictation. Recognition uses a fixed `en-IN` locale and depends on browser capability, permission, and service availability. | Cover parser edge cases in Phase 1. Revisit language and assistant behavior in Phase 5. |
+| Medium | There is no automated test command, CI workflow, or documented Node version range. Build and lint provide limited coverage of runtime branches and storage failures. | Establish a reproducible local baseline and focused regression tests in Phase 1. Expand CI in Phase 7. |
+| Low | The README describes dictation only. Some CSS selectors and starter assets have no references in the current entry points. Task entry and edit inputs lack explicit labels, and edit controls lack form submission semantics. | Fix setup and command guidance and remove confirmed dead code in Phase 1. Address layout and accessibility in Phase 2, and cover keyboard basics in the foundation smoke test. |
+
+## Phase 1 · Project foundation
+
+**Outcome.** The current workspace runs through a clear frontend structure with documented setup, an explicit server boundary, and a verified path for existing browser data.
+
+1. [x] **Record and back up the baseline.** Kept a recoverable Git snapshot and used disposable browser storage for verification.
+2. [x] **Move the frontend into `client/`.** Moved the HTML, source, static assets, and Vite and lint configuration into an npm workspace. Root npm commands share a lockfile and write the production build to root `dist/`. Reserved `server/` for Phase 3.
+3. [x] **Extract task and voice logic.** Split workspace UI, task state, storage, command parsing, matching, and speech recognition. Kept the existing storage key and numeric IDs. Added a malformed-data recovery warning, collision-resistant IDs for new tasks, parser fixes, and confirmation with a title recheck for voice deletion.
+4. [x] **Set up routing and Tailwind.** Mounted the workspace at `/` using React Router. Added prefixed Tailwind utilities with Preflight omitted to preserve the existing Aurora Glass styles.
+5. [x] **Clean and document.** Removed unreferenced starter assets, unused CSS, and transcript and task-title debug logging. Updated the README and product specification with the new structure and actual command flow.
+6. [ ] **Finish verification before Phase 2.** A clean temporary copy passed `npm ci`, lint, all 10 regression tests, and a production build on Node `v26.13.1` and npm `11.20.0`. Local Chrome checks passed against Vite development and production preview. A live microphone test remains open.
+
+### Phase 1 acceptance checks
+
+- [x] Check manual add, blank input, trimmed titles, edit and cancel, complete and reopen, delete, filter counts, and empty-list feedback in Chrome.
+- [x] Test voice parsing, all filters, dictation, ambiguous and partial matching, missing titles, non-Latin titles, and alternatives. Exercise confirmation, cancellation, and a rename between spoken deletion and confirmation in Chrome with simulated speech.
+- [x] Check first run, legacy records, intentionally empty storage, reload, malformed payload preservation, and a simulated write failure using isolated test data.
+- [x] Simulate speech start, stop, permission errors, unsupported API, duplicate results, and late callbacks. Verify manual task input with speech unavailable.
+- [x] Check keyboard submission and visible focus. Compare computed Aurora Glass styles against the baseline at 1200, 360, and 320 pixels, and load `/` on the dev server and production preview.
+- [ ] Test actual speech recognition with a live microphone on localhost or HTTPS. The local browser tests used simulated speech and permission events.
+
+## Phase 2 · UI redesign
+
+- [ ] Approve branding, design tokens, typography, themes, and interaction patterns with the owner.
+- [ ] Build reusable UI components, navigation, and app layout with shared assistant access.
+- [ ] Redesign Dashboard and My Tasks. Verify responsive views, keyboard navigation, accessible feedback, and themes.
+
+## Phase 3 · Backend and database
+
+- [ ] Verify free-tier constraints and hosting eligibility before signing up or integrating.
+- [ ] Add Express REST APIs, Zod validation, error handling, and environment configuration.
+- [ ] Add Supabase Auth, PostgreSQL migrations, profiles, and row-level policies for owned data. Verify access and cross-user isolation.
+- [ ] Implement cloud sync and a recoverable legacy LocalStorage import. Verify retry behavior, duplicate handling, and migration rollback.
+
+## Phase 4 · Advanced task management
+
+- [ ] Add editable categories and priorities, due dates and deadlines, search, sorting, and richer filtering.
+- [ ] Add subtasks, recurring tasks, and undo for deletion.
+- [ ] Integrate tasks with the calendar, agenda, upcoming dates, and overdue views.
+
+## Phase 5 · AI and voice assistant
+
+- [ ] Verify a suitable free provider and model. Add a server-side provider interface and structured output validation.
+- [ ] Add typed and spoken conversation, context, clarification, and SpeechSynthesis replies.
+- [ ] Support voice edit and reopen, multiple actions, categorization, priority suggestions, daily plans, and task breakdowns.
+- [ ] Verify service-mediated task changes, approval behavior, deterministic fallback, and language support within the agreed scope.
+
+## Phase 6 · Productivity
+
+- [ ] Add scheduled and recurring reminders and push notifications, subject to free scheduling limits.
+- [ ] Build daily, weekly, and monthly analytics, completion rates, streaks, heatmaps, category reports, and AI insights.
+- [ ] Add Pomodoro, focus session history, daily goals, quick notes, and relevant account settings.
+
+## Phase 7 · Testing and deployment
+
+- [ ] Expand unit, integration, UI, and voice coverage. Add CI, API rate limiting, and security and authorization checks.
+- [ ] Verify free deployment eligibility and production behavior before publishing.
+- [ ] Finish the README, technical documentation, demo, and portfolio material.

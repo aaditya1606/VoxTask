@@ -2,7 +2,7 @@
 
 VoxTask is a simple and modern task management web application that helps users organize their daily activities through both manual input and voice-to-text functionality.
 
-Instead of typing every task, users can speak into the microphone, convert their speech into text, review it, and add it to their task list.
+Speak a command to add, complete, delete, or filter tasks. Ordinary dictation fills the manual entry field for review. Spoken deletion asks you to confirm the matched title first.
 
 Built using React and JavaScript, VoxTask focuses on making everyday task management easier and more convenient.
 
@@ -14,7 +14,7 @@ Built using React and JavaScript, VoxTask focuses on making everyday task manage
 
 ## ✨ Features
 
-- **Voice-to-Text Input:** Convert spoken words into text using browser speech recognition.
+- **Voice Commands:** Use browser speech recognition to add, complete, delete, and filter tasks.
 - **Manual Task Creation:** Add tasks by typing.
 - **Task Completion:** Mark tasks as completed or pending.
 - **Edit Tasks:** Modify existing task titles.
@@ -30,7 +30,8 @@ Built using React and JavaScript, VoxTask focuses on making everyday task manage
 | React | Building the user interface |
 | JavaScript | Application functionality |
 | Vite | Development server and build tool |
-| CSS | Styling and responsive design |
+| CSS and Tailwind CSS | Aurora Glass styles and utility support |
+| React Router | Workspace routing |
 | Web Speech API | Speech recognition |
 | LocalStorage | Saving tasks in the browser |
 | Git & GitHub | Version control and source code hosting |
@@ -42,8 +43,8 @@ Follow these instructions to run VoxTask locally.
 
 ### Prerequisites
 
-- Node.js
-- npm
+- Node.js 20.19+, 22.13+, or 24+ on a supported release line as specified in the root package.
+- npm with workspace support.
 - A modern browser
 
 ### Installation
@@ -63,7 +64,7 @@ cd VoxTask
 **3. Install dependencies**
 
 ```bash
-npm install
+npm ci
 ```
 
 **4. Start the development server**
@@ -74,22 +75,17 @@ npm run dev
 
 **5. Open the application**
 
-Visit the local URL displayed in your terminal, usually:
-
-```text
-http://localhost:5173/
-```
+Visit the local URL shown in the terminal, usually `http://localhost:5173/`. Run the commands from the repository root. The frontend lives in `client/`, and the production output goes to root `dist/`. New Tailwind utilities use the `tw:` prefix.
 
 ## 🎤 Using Voice Input
 
 1. Open VoxTask in a supported browser.
 2. Click the microphone button.
 3. Allow microphone access when prompted.
-4. Speak the task you want to add.
-5. Review the converted text.
-6. Click **Add Task** to save it.
+4. Try “Add a task called buy milk,” “Complete buy milk,” “Show my pending tasks,” or “Delete buy milk.” Review and confirm the named task before a spoken deletion takes effect.
+5. For dictation, speak the task title without a command, review the text in the manual field, and click **Add task**.
 
-The current voice recognition language is Indian English (`en-IN`).
+Speech recognition uses Indian English (`en-IN`) and requires a secure origin such as localhost or HTTPS.
 
 Browser support for speech recognition varies. Some browsers use an online speech recognition service, so an internet connection may be required. Manual task entry remains available as a fallback.
 
@@ -105,6 +101,8 @@ This means:
 - Tasks are not synchronized between different devices or browsers.
 
 Clearing the browser's site data can remove locally stored tasks.
+
+Each origin has its own task list, so a different host, scheme, or port may show different data. If saved records are malformed, VoxTask keeps the original `voxtask_tasks` value and displays any valid records it can read. Export that value using your browser's storage tools before repairing it. Changes made in that session stay in memory until the saved data has been repaired and the page reloaded.
 
 ## 📦 Production Build
 
@@ -126,11 +124,13 @@ To check code quality using ESLint, run:
 npm run lint
 ```
 
+Run the task, storage, and voice command regression tests with `npm test`.
+
 ## 🗺️ Future Improvements
 
 Some features planned for future versions include:
 
-- Smart voice commands for adding, editing and deleting tasks.
+- Conversational commands for editing and reopening tasks.
 - Automatic priority detection.
 - Task reminders and deadlines.
 - Hindi and Hinglish voice support.
