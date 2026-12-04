@@ -410,7 +410,7 @@
 .add-task, .add-card-form { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .add-task .task-input, .add-card-form input { flex: 1 1 180px; }
 .task-entry input, .add-card-form input, .edit-task-input,
-.task-search input, .task-details-fields :is(input, select), .card-schedule :is(input, select) {
+.task-search input, .task-details-fields :is(input, select), .card-schedule :is(input, select), .task-sort select {
   min-width: 0;
   min-height: 40px;
   padding: 7px 10px;
@@ -438,6 +438,7 @@
 }
 
 .task-details-fields :is(input, select) { width: 100%; }
+.task-card-field { grid-column: 1 / -1; }
 .add-task .task-details-fields { flex: 0 1 250px; }
 .edit-task-form .task-details-fields { flex: 1 0 100%; }
 
@@ -619,7 +620,18 @@
 .edit-task-input { flex: 1 1 100%; width: 100%; }
 .edit-task-form :is(button) { min-height: 31px; padding: 4px 8px; }
 
-.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.task-list-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.task-sort { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; }
+.task-sort select { min-height: 36px; color: var(--ink); }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
 .filter {
   min-height: 36px;
   padding: 5px 10px;

@@ -1,6 +1,7 @@
 import { isLocalDateKey, localDateKey } from "../../lib/localDate.js";
 
 export const taskPriorities = ["Low", "Medium", "High"];
+const taskTitleOrder = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 export const sampleTasks = [
   {
@@ -60,4 +61,24 @@ export function filterTasks(tasks, filter, query = "") {
     const text = `${task.title} ${task.category}`.normalize("NFKC").toLowerCase();
     return terms.every((term) => text.includes(term));
   });
+}
+
+export function sortTasks(tasks, order) {
+  switch (order) {
+    case "due":
+      return [...tasks].sort((left, right) => {
+        const leftDate = isLocalDateKey(left.dueDate) ? left.dueDate : "";
+        const rightDate = isLocalDateKey(right.dueDate) ? right.dueDate : "";
+        if (!leftDate || !rightDate) return Number(Boolean(rightDate)) - Number(Boolean(leftDate));
+        return leftDate.localeCompare(rightDate);
+      });
+    case "priority":
+      return [...tasks].sort((left, right) =>
+        taskPriorities.indexOf(right.priority) - taskPriorities.indexOf(left.priority),
+      );
+    case "title":
+      return [...tasks].sort((left, right) => taskTitleOrder.compare(left.title, right.title));
+    default:
+      return tasks;
+  }
 }

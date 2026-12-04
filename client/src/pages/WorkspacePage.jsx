@@ -17,8 +17,7 @@ function BrandMark() {
   return <span className="brand-icon" aria-hidden="true"><span /><span /><span /><span /><span /></span>;
 }
 
-function readTaskDetails(form, fallbackPriority) {
-  const data = new FormData(form);
+function readTaskDetails(data, fallbackPriority) {
   return taskDetails(data.get("priority"), data.get("dueDate"), fallbackPriority);
 }
 
@@ -28,7 +27,9 @@ export default function WorkspacePage() {
   const [newTask, setNewTask] = useState("");
   const [message, setMessage] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
+  const [taskSort, setTaskSort] = useState("default");
   const [searchQuery, setSearchQuery] = useState("");
+  const [taskMoveMessage, setTaskMoveMessage] = useState("");
   const [editingTask, setEditingTask] = useState(null);
   const [pendingDeletion, setPendingDeletion] = useState(null);
   const [formCategory, setFormCategory] = useState(null);
@@ -37,6 +38,9 @@ export default function WorkspacePage() {
   const [hour, setHour] = useState("");
   const { status, voiceMessage, setVoiceMessage, toggleVoice } = useSpeechRecognition(handleVoiceCommand);
   const isBoard = Boolean(useMatch({ path: "/", end: true }));
+  const cardNames = [...new Set([
+    "General", ...boardCards.cards.map((card) => card.name), ...tasks.map((task) => task.category),
+  ])];
 
   function selectDate(day) {
     if (!day) return;
@@ -48,6 +52,7 @@ export default function WorkspacePage() {
   function openTaskForm(category = "General") {
     setFormCategory(category);
     setMessage("");
+    setTaskMoveMessage("");
     document.getElementById("task-entry-title")?.focus();
   }
 
@@ -72,7 +77,7 @@ export default function WorkspacePage() {
       setMessage("Please enter a task first.");
       return;
     }
-    addToList(title, formCategory, readTaskDetails(event.currentTarget));
+    addToList(title, formCategory, readTaskDetails(new FormData(event.currentTarget)));
     closeTaskForm();
     setVoiceMessage("");
   }
@@ -175,10 +180,18 @@ export default function WorkspacePage() {
     event.preventDefault();
     const title = editingTask.title.trim();
     if (!title) return;
-    editTask(editingTask.id, (task) => ({
-      title,
-      ...readTaskDetails(event.currentTarget, task.priority),
-    }));
+    const data = new FormData(event.currentTarget);
+    const current = getTasks().find((task) => task.id === editingTask.id);
+    if (current) {
+      const requestedCard = data.get("category");
+      const category = cardNames.includes(requestedCard) ? requestedCard : current.category;
+      editTask(current.id, () => ({
+        title,
+        category,
+        ...readTaskDetails(data, current.priority),
+      }));
+      if (category !== current.category) setTaskMoveMessage(`Moved “${title}” to ${category || "the unnamed card"}.`);
+    }
     setEditingTask(null);
   }
 
@@ -189,9 +202,13 @@ export default function WorkspacePage() {
 
   const taskListProps = {
     activeFilter,
+    cardNames,
     editingTask,
     onToggle: (id) => editTask(id, (task) => ({ completed: !task.completed })),
-    onEdit: (task) => setEditingTask({ id: task.id, title: task.title }),
+    onEdit: (task) => {
+      setTaskMoveMessage("");
+      setEditingTask({ id: task.id, title: task.title });
+    },
     onEditChange: (title) => setEditingTask((current) => ({ ...current, title })),
     onSave: saveEdit,
     onCancel: () => setEditingTask(null),
@@ -291,13 +308,15 @@ export default function WorkspacePage() {
             }}>Clear search</button>
           )}
         </section>
+        {taskMoveMessage && <p className="board-message" role="status">{taskMoveMessage}</p>}
         {isBoard && activeFilter !== "all" && (
           <button type="button" className="secondary-button clear-filter" onClick={() => setActiveFilter("all")}>
             Clear {activeFilter} filter
           </button>
         )}
         <Outlet context={{
-          tasks, date, hour, boardCards, taskListProps, searchQuery, setActiveFilter, openTaskForm, deleteBoardCard,
+          tasks, date, hour, boardCards, taskListProps, searchQuery, setActiveFilter, taskSort, setTaskSort,
+          openTaskForm, deleteBoardCard,
           viewSchedule: (day, time) => {
             selectDate(day);
             setHour(time);

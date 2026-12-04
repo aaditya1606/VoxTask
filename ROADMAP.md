@@ -73,7 +73,8 @@ Theme customization remains part of the future workspace settings. Live micropho
 
 - [x] Add title and category search across both views, editable priorities, optional due dates, and an overdue indicator for incomplete tasks. This local slice comes before the backend work at the owner's request. All 21 regression tests, lint, and the production build passed. Chrome checks covered combined filters, cross-route search, priority and due date edits, completed-task overdue behavior, reload persistence, date removal, and the 320px layout.
 - [x] Add confirmed card deletion with task preservation and removal of card schedules. Verify cancel, empty and populated cards, General fallback, persistence, and storage-failure rollback in Chrome at desktop and mobile widths. All 25 regression tests, lint, and the production build passed.
-- [ ] Add category editing, sorting, and richer filtering.
+- [x] Allow moving tasks between existing cards and sorting My Tasks by due date, priority, or title. Verify moves to scheduled and empty cards, saved categories after reload, sort order with search and filters, and mobile layout in Chrome. All 26 regression tests, lint, and the production build passed.
+- [ ] Add richer filtering and category renaming.
 - [ ] Add subtasks, recurring tasks, and undo for deletion.
 - [ ] Integrate tasks with the calendar, agenda, upcoming dates, and overdue views.
 

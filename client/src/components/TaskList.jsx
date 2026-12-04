@@ -2,7 +2,7 @@ import TaskItem from "./TaskItem.jsx";
 
 export default function TaskList({
   tasks, hasTasks, activeFilter, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete,
-  compact = false, emptyMessage,
+  compact = false, emptyMessage, cardNames,
 }) {
   if (tasks.length === 0) {
     const message = emptyMessage || (hasTasks
@@ -18,6 +18,7 @@ export default function TaskList({
           key={task.id}
           task={task}
           compact={compact}
+          cardNames={cardNames}
           editingTask={editingTask}
           onToggle={onToggle}
           onEdit={onEdit}

@@ -112,6 +112,8 @@ Use **Delete card** and confirm to remove a card and its schedule. Its tasks mov
 
 A task due date is independent of its card schedule. Pending tasks with a due date before today show as overdue. Existing tasks without a due date remain readable.
 
+Edit a task and choose **Card** to move it to another card, including an empty one. In **My Tasks**, use **Sort by** to list tasks by earliest due date, highest priority, or title. Tasks without a due date appear last when sorting by date.
+
 ## 📦 Production Build
 
 To generate an optimized production build, run:

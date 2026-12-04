@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  createTask, filterTasks, isTaskOverdue, sampleTasks, taskDetails,
+  createTask, filterTasks, isTaskOverdue, sampleTasks, sortTasks, taskDetails,
 } from "../client/src/features/tasks/taskModel.js";
 import { loadTasks, saveTasks, TASK_STORAGE_KEY } from "../client/src/features/tasks/taskStorage.js";
 
@@ -78,4 +78,18 @@ test("only incomplete tasks with a due date before today are overdue", () => {
   assert.equal(isTaskOverdue(task, "2026-12-03"), false);
   assert.equal(isTaskOverdue({ ...task, completed: true }, "2026-12-04"), false);
   assert.equal(isTaskOverdue({ completed: false }, "2026-12-04"), false);
+});
+
+test("sorts by due date, priority, and title without changing stored order", () => {
+  const tasks = [
+    { id: 1, title: "Task 10", priority: "High", dueDate: "2026-12-09" },
+    { id: 2, title: "Task 2", priority: "Medium" },
+    { id: 3, title: "Task 3", priority: "Low", dueDate: "2026-12-01" },
+    { id: 4, title: "Task 4", priority: "Legacy", dueDate: "invalid" },
+  ];
+  const ids = (order) => sortTasks(tasks, order).map((task) => task.id);
+  assert.deepEqual(ids("due"), [3, 1, 2, 4]);
+  assert.deepEqual(ids("priority"), [1, 2, 3, 4]);
+  assert.deepEqual(ids("title"), [2, 3, 4, 1]);
+  assert.deepEqual(ids("default"), [1, 2, 3, 4]);
 });

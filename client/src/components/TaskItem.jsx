@@ -6,7 +6,9 @@ import TaskDetailsFields from "./TaskDetailsFields.jsx";
 
 const dueDateLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-export default function TaskItem({ task, compact, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete }) {
+export default function TaskItem({
+  task, compact, cardNames, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete,
+}) {
   const editing = editingTask?.id === task.id;
   const dueDate = isLocalDateKey(task.dueDate) ? task.dueDate : "";
   const overdue = isTaskOverdue(task);
@@ -45,7 +47,7 @@ export default function TaskItem({ task, compact, editingTask, onToggle, onEdit,
               autoFocus
               required
             />
-            <TaskDetailsFields priority={task.priority} dueDate={dueDate} />
+            <TaskDetailsFields priority={task.priority} dueDate={dueDate} category={task.category} cardNames={cardNames} />
             <button type="submit" className="save-edit-button">Save</button>
             <button type="button" className="cancel-edit-button" onClick={onCancel}>Cancel</button>
           </form>

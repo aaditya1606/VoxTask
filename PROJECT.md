@@ -26,7 +26,7 @@ The workspace page owns filter, edit, and confirmation state. Task and voice com
 
 | Area | Planned capabilities |
 | --- | --- |
-| Task management | Editable categories, richer filtering, sorting, subtasks, recurring tasks, and undo. Search, priority edits, and optional due dates are implemented locally. |
+| Task management | Richer filtering, subtasks, recurring tasks, and undo are planned. Search, priority edits, optional due dates, moving tasks between cards, and sorting My Tasks are implemented locally. |
 | AI assistant | Voice and text conversations with context and spoken replies, edit and reopen by voice, multiple actions per request, automatic categorization, priority suggestions, daily planning, task breakdowns, and clarification for ambiguity. |
 | Calendar and reminders | Calendar and daily agenda, upcoming deadlines, overdue work, scheduled and recurring reminders, and push notifications. |
 | Analytics | Daily, weekly, and monthly reports, completion rates, streaks, activity heatmaps, category distribution, and AI-generated insights. |
