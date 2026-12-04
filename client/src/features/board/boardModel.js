@@ -1,3 +1,7 @@
+import { isLocalDateKey, parseLocalDate } from "../../lib/localDate.js";
+
+export { localDateKey, parseLocalDate as boardDate } from "../../lib/localDate.js";
+
 export const BOARD_STORAGE_KEY = "voxtask_board_cards";
 
 export const boardHours = Array.from({ length: 24 }, (_, hour) => [
@@ -5,20 +9,9 @@ export const boardHours = Array.from({ length: 24 }, (_, hour) => [
   `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`,
 ]);
 
-export function localDateKey(date) {
-  const year = String(date.getFullYear()).padStart(4, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-export function boardDate(dateKey) {
-  return new Date(`${dateKey}T12:00:00`);
-}
-
 export function boardDays(start) {
   return Array.from({ length: 11 }, (_, offset) => {
-    const day = boardDate(start);
+    const day = parseLocalDate(start);
     day.setDate(day.getDate() + offset);
     return day;
   });
@@ -50,8 +43,7 @@ export function loadBoardCards(storage) {
       typeof card?.name !== "string" ||
       names.has(card.name) ||
       typeof card.date !== "string" ||
-      (card.date !== "" && (!/^\d{4}-\d{2}-\d{2}$/.test(card.date) ||
-        localDateKey(boardDate(card.date)) !== card.date)) ||
+      (card.date !== "" && !isLocalDateKey(card.date)) ||
       (card.hour !== "" && !boardHours.some(([hour]) => hour === card.hour))
     ) return false;
     names.add(card.name);

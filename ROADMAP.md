@@ -69,7 +69,8 @@ Theme customization remains part of the future workspace settings. Live micropho
 
 ## Phase 4 · Advanced task management
 
-- [ ] Add editable categories and priorities, due dates and deadlines, search, sorting, and richer filtering.
+- [x] Add title and category search across both views, editable priorities, optional due dates, and an overdue indicator for incomplete tasks. This local slice comes before the backend work at the owner's request. All 21 regression tests, lint, and the production build passed. Chrome checks covered combined filters, cross-route search, priority and due date edits, completed-task overdue behavior, reload persistence, date removal, and the 320px layout.
+- [ ] Add category editing, sorting, and richer filtering.
 - [ ] Add subtasks, recurring tasks, and undo for deletion.
 - [ ] Integrate tasks with the calendar, agenda, upcoming dates, and overdue views.
 

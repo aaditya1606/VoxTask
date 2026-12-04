@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useOutletContext } from "react-router";
+import { Link, useOutletContext } from "react-router";
 import TaskList from "../components/TaskList.jsx";
 import {
   boardGroups, boardHours, cardIsVisible,
@@ -47,7 +47,7 @@ function BoardCard({ card, taskListProps, onSchedule, onAddTask }) {
         </div>
         <TaskList
           {...taskListProps}
-          tasks={filterTasks(card.tasks, taskListProps.activeFilter)}
+          tasks={card.visibleTasks}
           hasTasks={card.tasks.length > 0}
           compact
           emptyMessage={card.tasks.length ? undefined : "No tasks in this card."}
@@ -66,12 +66,21 @@ function BoardCard({ card, taskListProps, onSchedule, onAddTask }) {
 }
 
 export default function BoardView() {
-  const { tasks, taskListProps, date, hour, boardCards, openTaskForm, viewSchedule } = useOutletContext();
+  const {
+    tasks, taskListProps, date, hour, boardCards, searchQuery, openTaskForm, viewSchedule,
+  } = useOutletContext();
   const { cards, saveCard, warning } = boardCards;
   const [addingCard, setAddingCard] = useState(false);
   const [cardError, setCardError] = useState("");
   const groups = boardGroups(tasks, cards);
-  const visibleCards = groups.filter((card) => cardIsVisible(card, date, hour));
+  const searching = Boolean(searchQuery.trim());
+  const visibleCards = groups
+    .filter((card) => cardIsVisible(card, date, hour))
+    .map((card) => ({
+      ...card,
+      visibleTasks: filterTasks(card.tasks, taskListProps.activeFilter, searchQuery),
+    }))
+    .filter((card) => !searching || card.visibleTasks.length);
   const columns = [[], [], []];
   visibleCards.forEach((card, index) => columns[index % columns.length].push(card));
 
@@ -94,7 +103,14 @@ export default function BoardView() {
   return (
     <section className="board-section" aria-label="Task board">
       {warning && <p className="input-message" role="alert">{warning}</p>}
-      {visibleCards.length === 0 && <p className="empty-state">No cards for this date and time.</p>}
+      {visibleCards.length === 0 && (
+        <p className="empty-state" role="status">
+          {searching ? "No tasks match your search in this board view." : "No cards for this date and time."}
+          {searching && filterTasks(tasks, taskListProps.activeFilter, searchQuery).length > 0 && (
+            <> <Link to="/tasks">Search all tasks</Link></>
+          )}
+        </p>
+      )}
       <div className="board-cards">
         {columns.map((column, index) => (
           <div className="board-column" key={index}>

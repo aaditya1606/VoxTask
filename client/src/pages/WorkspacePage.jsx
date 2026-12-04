@@ -6,6 +6,7 @@ import TaskProgress from "../components/TaskProgress.jsx";
 import VoiceControls from "../components/VoiceControls.jsx";
 import { boardDate, boardDays, localDateKey } from "../features/board/boardModel.js";
 import { useBoardCards } from "../features/board/useBoardCards.js";
+import { taskDetails } from "../features/tasks/taskModel.js";
 import { useTasks } from "../features/tasks/useTasks.js";
 import { useSpeechRecognition } from "../features/voice/useSpeechRecognition.js";
 import { findMatchingTasks, getBestVoiceCommand } from "../features/voice/voiceCommands.js";
@@ -16,12 +17,18 @@ function BrandMark() {
   return <span className="brand-icon" aria-hidden="true"><span /><span /><span /><span /><span /></span>;
 }
 
+function readTaskDetails(form, fallbackPriority) {
+  const data = new FormData(form);
+  return taskDetails(data.get("priority"), data.get("dueDate"), fallbackPriority);
+}
+
 export default function WorkspacePage() {
   const { tasks, storageWarning, getTasks, addTask, editTask, deleteTask } = useTasks();
   const boardCards = useBoardCards();
   const [newTask, setNewTask] = useState("");
   const [message, setMessage] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [editingTask, setEditingTask] = useState(null);
   const [pendingDeletion, setPendingDeletion] = useState(null);
   const [formCategory, setFormCategory] = useState(null);
@@ -51,8 +58,8 @@ export default function WorkspacePage() {
     document.getElementById("workspace-add-task")?.focus();
   }
 
-  function addToList(title, category) {
-    addTask(title, category);
+  function addToList(title, category, details) {
+    addTask(title, category, details);
     setNewTask("");
     setMessage("");
     setActiveFilter("all");
@@ -65,7 +72,7 @@ export default function WorkspacePage() {
       setMessage("Please enter a task first.");
       return;
     }
-    addToList(title, formCategory);
+    addToList(title, formCategory, readTaskDetails(event.currentTarget));
     closeTaskForm();
     setVoiceMessage("");
   }
@@ -159,7 +166,10 @@ export default function WorkspacePage() {
     event.preventDefault();
     const title = editingTask.title.trim();
     if (!title) return;
-    editTask(editingTask.id, () => ({ title }));
+    editTask(editingTask.id, (task) => ({
+      title,
+      ...readTaskDetails(event.currentTarget, task.priority),
+    }));
     setEditingTask(null);
   }
 
@@ -256,13 +266,29 @@ export default function WorkspacePage() {
             }}
           />
         )}
+        <section className="task-search" role="search" aria-label="Task search">
+          <label htmlFor="task-search">Search tasks</label>
+          <input
+            id="task-search"
+            type="search"
+            placeholder="Search by title or category"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+          />
+          {searchQuery && (
+            <button type="button" className="secondary-button" onClick={() => {
+              setSearchQuery("");
+              document.getElementById("task-search")?.focus();
+            }}>Clear search</button>
+          )}
+        </section>
         {isBoard && activeFilter !== "all" && (
           <button type="button" className="secondary-button clear-filter" onClick={() => setActiveFilter("all")}>
             Clear {activeFilter} filter
           </button>
         )}
         <Outlet context={{
-          tasks, date, hour, boardCards, taskListProps, setActiveFilter, openTaskForm,
+          tasks, date, hour, boardCards, taskListProps, searchQuery, setActiveFilter, openTaskForm,
           viewSchedule: (day, time) => {
             selectDate(day);
             setHour(time);

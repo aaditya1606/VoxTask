@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createTask, filterTasks, sampleTasks } from "../client/src/features/tasks/taskModel.js";
+import {
+  createTask, filterTasks, isTaskOverdue, sampleTasks, taskDetails,
+} from "../client/src/features/tasks/taskModel.js";
 import { loadTasks, saveTasks, TASK_STORAGE_KEY } from "../client/src/features/tasks/taskStorage.js";
 
 function fakeStorage(initialValue) {
@@ -48,4 +50,32 @@ test("filters without changing the task list", () => {
   assert.equal(filterTasks(sampleTasks, "all").length, 3);
   assert.equal(filterTasks(sampleTasks, "pending").length, 2);
   assert.equal(filterTasks(sampleTasks, "completed").length, 1);
+});
+
+test("search ignores case and extra spaces and combines with task status", () => {
+  assert.deepEqual(filterTasks(sampleTasks, "all", "  STUDY  c++ "), [sampleTasks[0]]);
+  assert.deepEqual(filterTasks(sampleTasks, "completed", " github "), [sampleTasks[2]]);
+  assert.deepEqual(filterTasks(sampleTasks, "pending", "github"), []);
+  assert.deepEqual(filterTasks(sampleTasks, "all", "   "), sampleTasks);
+});
+
+test("priority and optional due date round trip alongside legacy tasks", () => {
+  const legacy = sampleTasks[0];
+  const task = createTask("Review draft", "Design", { priority: "High", dueDate: "2026-12-08" });
+  const storage = fakeStorage(JSON.stringify([legacy]));
+  saveTasks(storage, [task, legacy]);
+  assert.deepEqual(loadTasks(storage), { tasks: [task, legacy], warning: "" });
+  assert.equal(task.priority, "High");
+  assert.equal(task.dueDate, "2026-12-08");
+  assert.equal(Object.hasOwn(createTask("No deadline"), "dueDate"), false);
+  assert.deepEqual(taskDetails("Urgent", "2026-02-30", "Urgent"), { priority: "Urgent", dueDate: "" });
+  assert.deepEqual(taskDetails("Low", ""), { priority: "Low", dueDate: "" });
+});
+
+test("only incomplete tasks with a due date before today are overdue", () => {
+  const task = { completed: false, dueDate: "2026-12-03" };
+  assert.equal(isTaskOverdue(task, "2026-12-04"), true);
+  assert.equal(isTaskOverdue(task, "2026-12-03"), false);
+  assert.equal(isTaskOverdue({ ...task, completed: true }, "2026-12-04"), false);
+  assert.equal(isTaskOverdue({ completed: false }, "2026-12-04"), false);
 });

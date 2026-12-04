@@ -1,8 +1,15 @@
 import checkboxCenter from "../assets/task-checkbox-center.svg?no-inline";
 import checkboxOutline from "../assets/task-checkbox-outline.svg?no-inline";
+import { isTaskOverdue } from "../features/tasks/taskModel.js";
+import { isLocalDateKey, parseLocalDate } from "../lib/localDate.js";
+import TaskDetailsFields from "./TaskDetailsFields.jsx";
+
+const dueDateLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 
 export default function TaskItem({ task, compact, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete }) {
   const editing = editingTask?.id === task.id;
+  const dueDate = isLocalDateKey(task.dueDate) ? task.dueDate : "";
+  const overdue = isTaskOverdue(task);
   const actions = (
     <>
       <button type="button" className="edit-button" onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`}>
@@ -38,6 +45,7 @@ export default function TaskItem({ task, compact, editingTask, onToggle, onEdit,
               autoFocus
               required
             />
+            <TaskDetailsFields priority={task.priority} dueDate={dueDate} />
             <button type="submit" className="save-edit-button">Save</button>
             <button type="button" className="cancel-edit-button" onClick={onCancel}>Cancel</button>
           </form>
@@ -45,10 +53,15 @@ export default function TaskItem({ task, compact, editingTask, onToggle, onEdit,
           <>
             <p className={task.completed ? "completed-text" : ""}>{task.title}</p>
             {!compact && <span>{task.category}</span>}
+            {dueDate && (
+              <time dateTime={dueDate} className={`task-due${overdue ? " task-due--overdue" : ""}`}>
+                {overdue ? "Overdue · " : "Due "}{dueDateLabel.format(parseLocalDate(dueDate))}
+              </time>
+            )}
           </>
         )}
       </div>
-      {!editing && <span className="priority">{task.priority}</span>}
+      {!editing && <span className="priority" data-priority={task.priority}>{task.priority}</span>}
       {!editing && (compact ? (
         <details className="task-menu">
           <summary aria-label={`Options for ${task.title}`}>···</summary>
