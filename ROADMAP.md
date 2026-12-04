@@ -64,9 +64,10 @@ Theme customization remains part of the future workspace settings. Live micropho
 
 ## Phase 3 · Backend and database
 
-- [ ] Verify free-tier constraints and hosting eligibility before signing up or integrating.
-- [ ] Add Express REST APIs, Zod validation, error handling, and environment configuration.
-- [ ] Add Supabase Auth, PostgreSQL migrations, profiles, and row-level policies for owned data. Verify access and cross-user isolation.
+- [x] Verify Supabase Free eligibility and provision a new VoxTask project in Mumbai. Supabase documents two active free projects, 500 MB of database storage per project, and inactivity pausing. API hosting remains a release decision.
+- [x] Add a local Express workspace API, Zod payload validation, error handling, and environment configuration. The API test covers unauthorized requests, validation, separate accounts, and stale revisions using a simulated Supabase service.
+- [x] Apply the workspace migration in the project's SQL Editor. Verify live that anonymous reads and writes are denied, owners can read and update their workspace, another account cannot access it, and a stale revision is rejected. The database checks rolled back their fixtures.
+- [ ] Connect Supabase Auth to the frontend and add profiles. Exercise an app session against the hosted project.
 - [ ] Implement cloud sync and a recoverable legacy LocalStorage import. Verify retry behavior, duplicate handling, and migration rollback.
 
 ## Phase 4 · Advanced task management

@@ -18,7 +18,7 @@ The pre-foundation baseline is commit `9d811bb`, retained by the local tag `voxt
 | Interface | A responsive glass Task Board with the VoxTask wordmark, project cards, a date strip, a scrollable 24-hour rail, and live completion counts. My Tasks shows a flat list with status filters. Both routes share quick capture, the voice assistant, and task state. The sidebar Voice button starts or stops the shared recognition session. |
 | Board cards | Board cards group tasks by their existing categories. Empty cards and optional card dates and hours are stored separately under `voxtask_board_cards`. Date and time selections keep unscheduled cards visible. Confirmed card deletion removes its schedule and moves its tasks to General, or Unsorted when deleting General. |
 
-The repository contains the frontend and a reserved server directory. Authentication, a backend, a cloud database, model calls, and spoken responses are future work. The README links to the existing Vercel demo. The live deployment was outside the verification scope.
+The repository contains a local Express API for authenticated workspace snapshots and a Supabase migration for user-owned storage. The frontend currently uses browser storage. Account screens, cloud sync, model calls, and spoken responses are future work. The README links to the existing Vercel demo. The live deployment was outside the verification scope.
 
 The workspace page owns filter, edit, and confirmation state. Task and voice components receive that state through props. The task hook shares mutations between manual and voice actions and uses the storage adapter for persistence. The speech hook owns browser recognition sessions and passes parsed commands to the page. Pure task, storage, and command functions are exercised by the Node test runner.
 
@@ -47,7 +47,7 @@ The proposed application includes Dashboard, My Tasks, AI Assistant, Calendar, A
 | --- | --- |
 | `client/` | React and Vite UI, with pages, components, hooks, context where state needs sharing across pages, browser integrations, and utilities. Tailwind CSS and React Router are proposed for the foundation. Motion, Lucide React, and Recharts are candidates when a feature requires them. |
 | `server/` | Node.js and Express REST API. Separate routes, controllers, services, middleware, Zod validators, configuration, and AI prompts as those responsibilities emerge. |
-| `database/` | Supabase-hosted PostgreSQL schema and migrations, Supabase Auth, and row-level security for user-owned records. |
+| `supabase/` | PostgreSQL migrations for Supabase, where row-level security limits workspace rows to their owners. |
 | `tests/` | Automated regression suites for task logic, voice commands, and later API and application flows. |
 | `docs/` | Technical documentation, setup, deployment, and verification procedures as they become useful. |
 
