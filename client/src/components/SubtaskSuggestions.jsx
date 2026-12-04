@@ -34,9 +34,13 @@ export default function SubtaskSuggestions({ task, request, onUpdate }) {
     try {
       const titles = await request(task.title, abort.signal);
       if (abort.signal.aborted) return;
+      if (!titles.length) {
+        setMessage("Try a title with an action and a subject, like “Revise algebra” or “Plan my presentation”.");
+        return;
+      }
       const next = removeDuplicates(titles, taskSubtasks(task));
       setSuggestions(next.map((title) => ({ title, selected: true })));
-      setMessage(next.length ? "" : "No new suggestions for this task.");
+      setMessage(next.length ? "" : "These suggestions are already on your checklist.");
     } catch (error) {
       if (!abort.signal.aborted) setMessage(error.message);
     } finally {

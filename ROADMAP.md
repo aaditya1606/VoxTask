@@ -89,6 +89,7 @@ The local API proxy returned HTTP 200 for health and 401 without a user session.
 - [x] Verify documented Free plan availability and structured-output support for Groq GPT-OSS 20B. Add an optional authenticated endpoint for validated subtask suggestions and let users review and select suggestions before saving.
 - [x] Verify suggestion review, deduplication, discard, selective save and reload, and manual entry after a rate limit in a disposable browser session. API tests exercise authentication, validation, and provider responses without an external request.
 - [x] Verify a live call to Groq GPT-OSS 20B through the VoxTask suggestion endpoint using a disposable title and test session. Groq and the VoxTask endpoint returned HTTP 200, and the server validated six suggestions without writing any tasks.
+- [x] Verify live suggestions for short titles with obvious typos, and show distinct guidance for a vague title or suggestions already on the checklist.
 - [ ] Add typed and spoken conversation with context, clarification, and SpeechSynthesis replies.
 - [ ] Support voice edit and reopen, multiple actions, categorization, priority suggestions, daily plans, and task breakdowns.
 - [ ] Verify service-mediated task changes, approval behavior, deterministic fallback, and language support within the agreed scope.
