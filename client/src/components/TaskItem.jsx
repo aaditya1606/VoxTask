@@ -9,7 +9,8 @@ import { repeatOptions } from "../features/tasks/taskRecurrence.js";
 const dueDateLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 
 export default function TaskItem({
-  task, compact, cardNames, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete, onSubtasksChange,
+  task, compact, cardNames, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete,
+  onSubtasksChange, suggestSubtasks,
 }) {
   const editing = editingTask?.id === task.id;
   const dueDate = isLocalDateKey(task.dueDate) ? task.dueDate : "";
@@ -64,7 +65,7 @@ export default function TaskItem({
               </time>
             )}
             {repeatLabel && <span className="task-repeat">Repeats {repeatLabel.toLowerCase()}</span>}
-            <TaskSubtasks task={task} onUpdate={onSubtasksChange} />
+            <TaskSubtasks task={task} onUpdate={onSubtasksChange} suggestSubtasks={suggestSubtasks} />
           </>
         )}
       </div>

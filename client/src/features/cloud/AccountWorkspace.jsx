@@ -3,6 +3,7 @@ import WorkspacePage from "../../pages/WorkspacePage.jsx";
 import { authClient, authProject } from "./authClient.js";
 import { displayNameFor } from "./profile.js";
 import ProfileEditor from "./ProfileEditor.jsx";
+import { getAssistantAvailability, requestSubtaskSuggestions } from "./assistantApi.js";
 import { createWorkspaceSync, readGuestWorkspace, requestWorkspace } from "./workspaceSync.js";
 
 function SignInPanel() {
@@ -84,7 +85,7 @@ function exportDraft(snapshot) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function CloudBoard({ controller, user, reload, signOut }) {
+function CloudBoard({ controller, user, reload, signOut, assistantEnabled }) {
   const status = useSyncExternalStore(controller.subscribe, controller.getStatus);
   const [message, setMessage] = useState("");
   const [view, setView] = useState(0);
@@ -149,12 +150,20 @@ function CloudBoard({ controller, user, reload, signOut }) {
       {message && <p role="status">{message}</p>}
     </section>
   );
-  return <WorkspacePage key={view} storage={controller.storage} accountPanel={panel} />;
+  return <WorkspacePage
+    key={view}
+    storage={controller.storage}
+    accountPanel={panel}
+    suggestSubtasks={assistantEnabled
+      ? (title, signal) => requestSubtaskSuggestions(user.id, title, signal)
+      : undefined}
+  />;
 }
 
 function CloudWorkspace({ user, signOut }) {
   const [load, setLoad] = useState({ id: 0, discard: false });
   const [result, setResult] = useState(null);
+  const [assistantEnabled, setAssistantEnabled] = useState(false);
   const userId = user.id;
   const draftKey = `voxtask_draft:${authProject}:${userId}`;
 
@@ -162,6 +171,12 @@ function CloudWorkspace({ user, signOut }) {
     const abort = new AbortController();
     const request = (options) => requestWorkspace(authClient.auth, userId, options);
     let controller;
+
+    getAssistantAvailability(abort.signal).then((available) => {
+      if (!abort.signal.aborted) setAssistantEnabled(available);
+    }).catch(() => {
+      if (!abort.signal.aborted) setAssistantEnabled(false);
+    });
 
     async function openWorkspace() {
       try {
@@ -187,7 +202,14 @@ function CloudWorkspace({ user, signOut }) {
   }
 
   if (result?.id === load.id && result.controller) {
-    return <CloudBoard key={load.id} controller={result.controller} user={user} reload={reload} signOut={signOut} />;
+    return <CloudBoard
+      key={load.id}
+      controller={result.controller}
+      user={user}
+      reload={reload}
+      signOut={signOut}
+      assistantEnabled={assistantEnabled}
+    />;
   }
 
   const error = result?.id === load.id && result.error;

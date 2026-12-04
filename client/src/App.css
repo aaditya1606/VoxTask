@@ -650,6 +650,12 @@
 .remove-subtask { padding: 3px; border: 0; background: transparent; color: #a5322f; font-size: 11px; }
 .add-subtask { margin-top: 6px; }
 .add-subtask :is(input, button) { min-height: 32px; padding: 4px 8px; font-size: 12px; }
+.subtask-suggestions { margin-top: 8px; }
+.subtask-suggestions > p { margin: 4px 0; font-size: 12px; color: var(--muted); }
+.subtask-suggestions fieldset { margin: 0; padding: 8px; min-width: 0; border: 1px solid #e2dcf4; border-radius: 8px; }
+.subtask-suggestions legend { padding: 0 4px; font-weight: 600; }
+.subtask-suggestions button { min-height: 32px; padding: 4px 8px; font-size: 12px; }
+.subtask-suggestions button:disabled { opacity: .6; cursor: not-allowed; }
 .priority {
   flex: 0 0 auto;
   max-width: 78px;

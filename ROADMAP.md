@@ -86,7 +86,9 @@ The local API proxy returned HTTP 200 for health and 401 without a user session.
 ## Phase 5 · AI and voice assistant
 
 - [x] Add typed add, complete, delete, and filter commands to the Voice Assistant. A disposable browser session verified keyboard submission, missing and ambiguous titles, delete confirmation and undo, navigation, simulated speech, and the command controls at 320px.
-- [ ] Verify a suitable free provider and model. Add a server-side provider interface and structured output validation.
+- [x] Verify documented Free plan availability and structured-output support for Groq GPT-OSS 20B. Add an optional authenticated endpoint for validated subtask suggestions and let users review and select suggestions before saving.
+- [x] Verify suggestion review, deduplication, discard, selective save and reload, and manual entry after a rate limit in a disposable browser session. API tests exercise authentication, validation, and provider responses without an external request.
+- [ ] Run a live suggestion with a Groq Free plan key and a disposable task title.
 - [ ] Add typed and spoken conversation with context, clarification, and SpeechSynthesis replies.
 - [ ] Support voice edit and reopen, multiple actions, categorization, priority suggestions, daily plans, and task breakdowns.
 - [ ] Verify service-mediated task changes, approval behavior, deterministic fallback, and language support within the agreed scope.

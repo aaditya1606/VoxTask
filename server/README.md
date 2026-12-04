@@ -13,3 +13,9 @@ The Express API stores a versioned snapshot of an authenticated user's tasks and
 `GET /api/health` checks whether Express is running. `GET /api/workspace` and `PUT /api/workspace` require a Supabase Auth access token in the `Authorization: Bearer` header. Deploying the cloud-enabled client requires serving the API on the same origin or routing the `/api` path to the backend. When the client environment is absent, the app runs in guest mode.
 
 The first read returns revision `0` with empty tasks and cards. To save, send that revision or the latest revision returned by the API, along with both arrays. The server returns the saved snapshot with the incremented revision. A concurrent write or a retry after a lost success response returns HTTP `409`. Read the current snapshot before deciding whether another save is needed. The API accepts JSON bodies up to 5 MB.
+
+## Optional AI suggestions
+
+Create a [Groq API key](https://console.groq.com/keys) in a Free plan organization. Set `GROQ_API_KEY` in `server/.env`, then restart the API process. Keep the key in the server environment. The signed-in workspace shows the suggestion control when the API has a key configured.
+
+`POST /api/assistant/subtasks` accepts the selected task title and requires a signed-in session. The server sends that title to GPT-OSS 20B, validates the response, and returns reviewable suggestions. The app saves only the suggestions selected by the user. Check [Groq’s Free plan limits](https://console.groq.com/docs/rate-limits) for the model’s current quotas.

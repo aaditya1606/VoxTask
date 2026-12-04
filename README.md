@@ -45,7 +45,7 @@ Follow these instructions to run VoxTask locally.
 
 ### Prerequisites
 
-- Node.js 20.19+, 22.13+, or 24+ on a supported release line as specified in the root package.
+- Node.js 22.13+ on the 22 release line, or Node.js 24+.
 - npm with workspace support.
 - A modern browser
 
@@ -86,6 +86,8 @@ Follow the [server setup](server/README.md) to configure the client and API. Run
 An account workspace is separate from the guest workspace. To copy existing browser tasks and cards, open VoxTask at the address where you originally saved them, sign in, and select **Import browser tasks** in an empty cloud workspace. The browser copy stays available after signing out. Other devices read the saved cloud workspace after signing in. Select **Refresh from cloud** if it is already open.
 
 Select **Edit profile** to set a display name. To clear it, save the field empty. VoxTask displays your sign-in email when you have no display name.
+
+When AI suggestions are configured, open a task’s **Subtasks** and select **Suggest subtasks with AI**. VoxTask sends the task title to Groq. Select the suggestions you want and click **Add selected subtasks**.
 
 If another device saves first, VoxTask keeps your draft in the current tab. You can download it before selecting **Use cloud version**. Pending drafts survive reload in the same tab and are cleared after a successful sync.
 

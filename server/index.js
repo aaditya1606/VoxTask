@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { createApp } from "./app.js";
+import { createGroqSuggestions } from "./subtaskSuggestions.js";
 import { createSupabaseWorkspace } from "./supabaseWorkspace.js";
 
 const config = z.object({
   SUPABASE_URL: z.url({ protocol: /^https$/ }),
   SUPABASE_PUBLISHABLE_KEY: z.string().startsWith("sb_publishable_"),
+  GROQ_API_KEY: z.string().trim().optional(),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
 }).safeParse(process.env);
 
@@ -13,8 +15,9 @@ if (!config.success) {
   process.exit(1);
 }
 
-const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, PORT } = config.data;
+const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, GROQ_API_KEY, PORT } = config.data;
 const repository = createSupabaseWorkspace({ url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY });
-createApp(repository).listen(PORT, "127.0.0.1", () => {
+const suggestSubtasks = GROQ_API_KEY ? createGroqSuggestions({ key: GROQ_API_KEY }) : undefined;
+createApp(repository, { suggestSubtasks }).listen(PORT, "127.0.0.1", () => {
   console.log(`VoxTask API listening on http://127.0.0.1:${PORT}`);
 });
