@@ -1,4 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router";
+import BoardView from "./pages/BoardView.jsx";
+import TasksView from "./pages/TasksView.jsx";
 import WorkspacePage from "./pages/WorkspacePage.jsx";
 import "./App.css";
 
@@ -6,7 +8,10 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<WorkspacePage />} />
+        <Route path="/" element={<WorkspacePage />}>
+          <Route index element={<BoardView />} />
+          <Route path="tasks" element={<TasksView />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

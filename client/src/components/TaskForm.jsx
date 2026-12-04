@@ -1,18 +1,21 @@
-export default function TaskForm({ title, error, onChange, onSubmit }) {
+export default function TaskForm({ title, error, category, onChange, onSubmit, onCancel }) {
   return (
     <div className="task-entry">
+      {category !== "General" && <p className="form-card-name">Add task to {category}</p>}
       <form className="add-task" onSubmit={onSubmit}>
-        <div className="input-icon" aria-hidden="true">+</div>
         <input
+          id="task-entry-title"
           type="text"
           className="task-input"
           aria-label="New task title"
           aria-describedby={error ? "task-entry-error" : undefined}
-          placeholder="Add a task manually..."
+          placeholder="Task title"
           value={title}
+          autoFocus
           onChange={(event) => onChange(event.target.value)}
         />
         <button type="submit" className="add-button">Add task</button>
+        <button type="button" className="secondary-button" onClick={onCancel}>Cancel</button>
       </form>
       {error && <p id="task-entry-error" className="input-message" role="alert">{error}</p>}
     </div>

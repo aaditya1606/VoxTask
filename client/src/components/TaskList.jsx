@@ -2,11 +2,12 @@ import TaskItem from "./TaskItem.jsx";
 
 export default function TaskList({
   tasks, hasTasks, activeFilter, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete,
+  compact = false, emptyMessage,
 }) {
   if (tasks.length === 0) {
-    const message = hasTasks
+    const message = emptyMessage || (hasTasks
       ? `No ${activeFilter} tasks available!`
-      : "No tasks available. Add a new task to get started!";
+      : "No tasks available. Add a new task to get started!");
     return <div className="task-list"><p className="empty-state">{message}</p></div>;
   }
 
@@ -16,6 +17,7 @@ export default function TaskList({
         <TaskItem
           key={task.id}
           task={task}
+          compact={compact}
           editingTask={editingTask}
           onToggle={onToggle}
           onEdit={onEdit}

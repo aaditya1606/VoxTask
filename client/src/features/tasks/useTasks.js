@@ -28,8 +28,8 @@ export function useTasks() {
     }
   }
 
-  function addTask(title) {
-    const task = createTask(title);
+  function addTask(title, category) {
+    const task = createTask(title, category);
     updateTasks((current) => [task, ...current]);
   }
 

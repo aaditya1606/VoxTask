@@ -1,25 +1,54 @@
 import { useState } from "react";
-import TaskFilters from "../components/TaskFilters.jsx";
+import { NavLink, Outlet, useMatch } from "react-router";
+import { DateStrip, TimeRail } from "../components/BoardCalendar.jsx";
 import TaskForm from "../components/TaskForm.jsx";
-import TaskList from "../components/TaskList.jsx";
+import TaskProgress from "../components/TaskProgress.jsx";
 import VoiceControls from "../components/VoiceControls.jsx";
-import { filterTasks } from "../features/tasks/taskModel.js";
+import { boardDate, boardDays, localDateKey } from "../features/board/boardModel.js";
+import { useBoardCards } from "../features/board/useBoardCards.js";
 import { useTasks } from "../features/tasks/useTasks.js";
 import { useSpeechRecognition } from "../features/voice/useSpeechRecognition.js";
 import { findMatchingTasks, getBestVoiceCommand } from "../features/voice/voiceCommands.js";
 
+const displayDate = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+
 export default function WorkspacePage() {
   const { tasks, storageWarning, getTasks, addTask, editTask, deleteTask } = useTasks();
+  const boardCards = useBoardCards();
   const [newTask, setNewTask] = useState("");
   const [message, setMessage] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
   const [editingTask, setEditingTask] = useState(null);
   const [pendingDeletion, setPendingDeletion] = useState(null);
+  const [formCategory, setFormCategory] = useState(null);
+  const [date, setDate] = useState(() => localDateKey(new Date()));
+  const [stripStart, setStripStart] = useState(date);
+  const [hour, setHour] = useState("");
   const { status, voiceMessage, setVoiceMessage, toggleVoice } = useSpeechRecognition(handleVoiceCommand);
-  const visibleTasks = filterTasks(tasks, activeFilter);
+  const isBoard = Boolean(useMatch({ path: "/", end: true }));
 
-  function addToList(title) {
-    addTask(title);
+  function selectDate(day) {
+    if (!day) return;
+    setDate(day);
+    const lastDay = localDateKey(boardDays(stripStart).at(-1));
+    if (day < stripStart || day > lastDay) setStripStart(day);
+  }
+
+  function openTaskForm(category = "General") {
+    setFormCategory(category);
+    setMessage("");
+    document.getElementById("task-entry-title")?.focus();
+  }
+
+  function closeTaskForm() {
+    setFormCategory(null);
+    setNewTask("");
+    setMessage("");
+    document.getElementById("workspace-add-task")?.focus();
+  }
+
+  function addToList(title, category) {
+    addTask(title, category);
     setNewTask("");
     setMessage("");
     setActiveFilter("all");
@@ -32,7 +61,8 @@ export default function WorkspacePage() {
       setMessage("Please enter a task first.");
       return;
     }
-    addToList(title);
+    addToList(title, formCategory);
+    closeTaskForm();
     setVoiceMessage("");
   }
 
@@ -101,6 +131,7 @@ export default function WorkspacePage() {
         report(`I heard “${transcript}”. Try “Delete” followed by the full task title.`);
         break;
       default:
+        if (!formCategory) openTaskForm();
         setNewTask(transcript);
         report(`I heard “${transcript}”. You can use it as a task title or try “Complete [title]” or “Delete [title]”.`);
     }
@@ -128,85 +159,97 @@ export default function WorkspacePage() {
     setEditingTask(null);
   }
 
+  const taskListProps = {
+    activeFilter,
+    editingTask,
+    onToggle: (id) => editTask(id, (task) => ({ completed: !task.completed })),
+    onEdit: (task) => setEditingTask({ id: task.id, title: task.title }),
+    onEditChange: (title) => setEditingTask((current) => ({ ...current, title })),
+    onSave: saveEdit,
+    onCancel: () => setEditingTask(null),
+    onDelete: removeFromList,
+  };
+
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <div className="brand-icon" aria-hidden="true"><span /><span /><span /><span /><span /></div>
-          <h2>VoxTask</h2>
-        </div>
-        <div className="profile">
-          <span className="profile-dot" />
-          <span>My Workspace</span>
-        </div>
-      </header>
-
-      <main className="container">
-        <section className="welcome">
+    <div className={`workspace ${isBoard ? "workspace--board" : "workspace--tasks"}`}>
+      <aside className="workspace-navigation" aria-label="VoxTask">
+        <NavLink to="/" className="workspace-brand" aria-label="VoxTask home">
+          <span className="brand-icon" aria-hidden="true"><span /><span /><span /><span /><span /></span>
+        </NavLink>
+        <nav aria-label="Workspace">
+          <NavLink to="/" end>Board</NavLink>
+          <NavLink to="/tasks">Tasks</NavLink>
+          <button type="button" onClick={() => document.getElementById("voice-start")?.focus()}>Voice</button>
+        </nav>
+        <span className="workspace-monogram" aria-hidden="true">VT</span>
+      </aside>
+      {isBoard && <TimeRail hour={hour} onSelect={setHour} />}
+      <main className="workspace-content">
+        <header className="workspace-heading">
           <div>
-            <p className="eyebrow">YOUR PERSONAL TASK SPACE</p>
-            <h1>Make space for what matters.</h1>
-            <p className="subtitle">Organize your day, one task at a time.</p>
+            <h1>{isBoard ? "My tasks" : "All tasks"}</h1>
+            {isBoard && (
+              <label className="workspace-date">
+                <span aria-hidden="true">{displayDate.format(boardDate(date))}</span>
+                <input
+                  type="date"
+                  aria-label="Board date"
+                  max="9999-12-21"
+                  value={date}
+                  onChange={(event) => selectDate(event.target.value)}
+                />
+              </label>
+            )}
           </div>
-          <div className="date-label"><span>✦</span> A fresh start</div>
-        </section>
-
-        <VoiceControls
-          status={status}
-          message={voiceMessage}
-          onToggle={() => {
-            if (status === "idle") setPendingDeletion(null);
-            toggleVoice();
-          }}
-          pendingDeletion={pendingDeletion}
-          onConfirm={confirmVoiceDeletion}
-          onCancel={() => {
-            setPendingDeletion(null);
-            setVoiceMessage("Voice deletion canceled.");
-          }}
-        />
-
-        {storageWarning && <p className="voice-message" role="alert">{storageWarning}</p>}
-        <TaskForm
-          title={newTask}
-          error={message}
-          onSubmit={submitTask}
-          onChange={(title) => {
-            setNewTask(title);
-            setMessage("");
-            setVoiceMessage("");
-          }}
-        />
-
-        <section className="tasks-section">
-          <div className="section-heading">
-            <div>
-              <h2>Your tasks</h2>
-              <p>Keep track of the things that matter.</p>
-            </div>
-            <span className="task-count">
-              {visibleTasks.length} {visibleTasks.length === 1 ? "task" : "tasks"}
-            </span>
-          </div>
-          <TaskFilters activeFilter={activeFilter} onChange={setActiveFilter} />
-          <TaskList
-            tasks={visibleTasks}
-            hasTasks={tasks.length > 0}
-            activeFilter={activeFilter}
-            editingTask={editingTask}
-            onToggle={(id) => editTask(id, (task) => ({ completed: !task.completed }))}
-            onEdit={(task) => setEditingTask({ id: task.id, title: task.title })}
-            onEditChange={(title) => setEditingTask((current) => ({ ...current, title }))}
-            onSave={saveEdit}
-            onCancel={() => setEditingTask(null)}
-            onDelete={removeFromList}
+          <button id="workspace-add-task" type="button" className="add-button" onClick={() => openTaskForm()}>
+            + Add task
+          </button>
+        </header>
+        {isBoard && <DateStrip start={stripStart} selected={date} onSelect={selectDate} />}
+        <div className="workspace-overview">
+          <VoiceControls
+            status={status}
+            message={voiceMessage}
+            onToggle={() => {
+              if (status === "idle") setPendingDeletion(null);
+              toggleVoice();
+            }}
+            pendingDeletion={pendingDeletion}
+            onConfirm={confirmVoiceDeletion}
+            onCancel={() => {
+              setPendingDeletion(null);
+              setVoiceMessage("Voice deletion canceled.");
+            }}
           />
-        </section>
-
-        <footer className="footer">
-          <p>A little progress every day adds up.</p>
-          <span>Made with focus by VoxTask</span>
-        </footer>
+          <TaskProgress tasks={tasks} />
+        </div>
+        {storageWarning && <p className="input-message" role="alert">{storageWarning}</p>}
+        {formCategory && (
+          <TaskForm
+            title={newTask}
+            error={message}
+            category={formCategory}
+            onSubmit={submitTask}
+            onCancel={closeTaskForm}
+            onChange={(title) => {
+              setNewTask(title);
+              setMessage("");
+              setVoiceMessage("");
+            }}
+          />
+        )}
+        {isBoard && activeFilter !== "all" && (
+          <button type="button" className="secondary-button clear-filter" onClick={() => setActiveFilter("all")}>
+            Clear {activeFilter} filter
+          </button>
+        )}
+        <Outlet context={{
+          tasks, date, hour, boardCards, taskListProps, setActiveFilter, openTaskForm,
+          viewSchedule: (day, time) => {
+            selectDate(day);
+            setHour(time);
+          },
+        }} />
       </main>
     </div>
   );

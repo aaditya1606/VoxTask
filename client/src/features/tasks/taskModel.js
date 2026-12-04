@@ -22,12 +22,12 @@ export const sampleTasks = [
   },
 ];
 
-export function createTask(title) {
+export function createTask(title, category = "General") {
   const random = globalThis.crypto.getRandomValues(new Uint8Array(16));
   return {
     id: Array.from(random, (byte) => byte.toString(16).padStart(2, "0")).join(""),
     title: title.trim(),
-    category: "General",
+    category,
     priority: "Medium",
     completed: false,
   };

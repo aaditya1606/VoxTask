@@ -15,6 +15,7 @@ Built using React and JavaScript, VoxTask focuses on making everyday task manage
 ## ✨ Features
 
 - **Voice Commands:** Use browser speech recognition to add, complete, delete, and filter tasks.
+- **Task Board:** Group tasks into cards, browse by date and time, and see live completion totals. Use **Tasks** for a flat list with status filters.
 - **Manual Task Creation:** Add tasks by typing.
 - **Task Completion:** Mark tasks as completed or pending.
 - **Edit Tasks:** Modify existing task titles.
@@ -30,7 +31,7 @@ Built using React and JavaScript, VoxTask focuses on making everyday task manage
 | React | Building the user interface |
 | JavaScript | Application functionality |
 | Vite | Development server and build tool |
-| CSS and Tailwind CSS | Aurora Glass styles and utility support |
+| CSS and Tailwind CSS | Task Board styling and utility support |
 | React Router | Workspace routing |
 | Web Speech API | Speech recognition |
 | LocalStorage | Saving tasks in the browser |
@@ -80,7 +81,7 @@ Visit the local URL shown in the terminal, usually `http://localhost:5173/`. Run
 ## 🎤 Using Voice Input
 
 1. Open VoxTask in a supported browser.
-2. Click the microphone button.
+2. Click **Start listening** in the voice assistant.
 3. Allow microphone access when prompted.
 4. Try “Add a task called buy milk,” “Complete buy milk,” “Show my pending tasks,” or “Delete buy milk.” Review and confirm the named task before a spoken deletion takes effect.
 5. For dictation, speak the task title without a command, review the text in the manual field, and click **Add task**.
@@ -103,6 +104,8 @@ This means:
 Clearing the browser's site data can remove locally stored tasks.
 
 Each origin has its own task list, so a different host, scheme, or port may show different data. If saved records are malformed, VoxTask keeps the original `voxtask_tasks` value and displays any valid records it can read. Export that value using your browser's storage tools before repairing it. Changes made in that session stay in memory until the saved data has been repaired and the page reloaded.
+
+Board cards use the task category for grouping. Create a card with **Add card**, use its **Add task** action to add items, and open its schedule to assign an optional date or hour. Card schedules use their own browser storage key. Unscheduled cards remain visible while you browse.
 
 ## 📦 Production Build
 

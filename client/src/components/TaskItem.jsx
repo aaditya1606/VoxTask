@@ -1,14 +1,29 @@
-export default function TaskItem({ task, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete }) {
+import checkboxCenter from "../assets/task-checkbox-center.svg?no-inline";
+import checkboxOutline from "../assets/task-checkbox-outline.svg?no-inline";
+
+export default function TaskItem({ task, compact, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete }) {
   const editing = editingTask?.id === task.id;
+  const actions = (
+    <>
+      <button type="button" className="edit-button" onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`}>
+        Edit
+      </button>
+      <button type="button" className="delete-button" onClick={() => onDelete(task.id)} aria-label={`Delete ${task.title}`}>
+        Delete
+      </button>
+    </>
+  );
   return (
-    <div className="task-item">
+    <div className={`task-item${compact ? " task-item--compact" : ""}${editing ? " task-item--editing" : ""}`}>
       <button
         type="button"
         className={`task-checkbox ${task.completed ? "checked" : ""}`}
         onClick={() => onToggle(task.id)}
         aria-label={task.completed ? `Mark ${task.title} as pending` : `Mark ${task.title} as completed`}
       >
-        {task.completed ? "✓" : ""}
+        <img src={checkboxOutline} width="16" height="16" alt="" />
+        <img className="checkbox-center" src={checkboxCenter} width="12" height="12" alt="" />
+        {task.completed && <span aria-hidden="true">✓</span>}
       </button>
       <div className="task-details">
         {editing ? (
@@ -29,31 +44,17 @@ export default function TaskItem({ task, editingTask, onToggle, onEdit, onEditCh
         ) : (
           <>
             <p className={task.completed ? "completed-text" : ""}>{task.title}</p>
-            <span>{task.category}</span>
+            {!compact && <span>{task.category}</span>}
           </>
         )}
       </div>
-      <span className={`priority ${task.priority.toLowerCase()}`}>{task.priority}</span>
-      {!editing && (
-        <div className="task-actions">
-          <button
-            type="button"
-            className="edit-button"
-            onClick={() => onEdit(task)}
-            aria-label={`Edit ${task.title}`}
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            className="delete-button"
-            onClick={() => onDelete(task.id)}
-            aria-label={`Delete ${task.title}`}
-          >
-            Delete
-          </button>
-        </div>
-      )}
+      {!editing && <span className="priority">{task.priority}</span>}
+      {!editing && (compact ? (
+        <details className="task-menu">
+          <summary aria-label={`Options for ${task.title}`}>···</summary>
+          <div className="task-actions">{actions}</div>
+        </details>
+      ) : <div className="task-actions">{actions}</div>)}
     </div>
   );
 }

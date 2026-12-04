@@ -6,16 +6,17 @@ VoxTask is a voice-first personal productivity application for managing tasks, s
 
 ## Current implementation
 
-The pre-foundation baseline is commit `9d811bb`, retained by the local tag `voxtask-pre-phase-1`. The client now lives in an npm workspace under `client/`. Vite loads `client/index.html` and `client/src/main.jsx`, which mounts `App.jsx` in React Strict Mode. React Router mounts the workspace at `/`. Aurora Glass uses the existing CSS, and Tailwind utilities are available with the `tw:` prefix. The root package exposes `dev`, `build`, `lint`, `preview`, and `test`. The production build uses root `dist/`.
+The pre-foundation baseline is commit `9d811bb`, retained by the local tag `voxtask-pre-phase-1`. The client lives in an npm workspace under `client/`. Vite loads `client/index.html` and `client/src/main.jsx`, which mounts `App.jsx` in React Strict Mode. React Router mounts the Board at `/` and My Tasks at `/tasks`. The purple-and-lavender workspace uses CSS, and Tailwind utilities are available with the `tw:` prefix. The root package exposes `dev`, `build`, `lint`, `preview`, and `test`. The production build uses root `dist/`.
 
-| Area | Behavior in the baseline |
+| Area | Current behavior |
 | --- | --- |
-| Manual tasks | Create, edit titles, delete, complete, and reopen. New tasks are prepended with `General` and `Medium` defaults. All, Pending, and Completed filters drive the list and count. |
+| Manual tasks | Create, edit titles, delete, complete, and reopen. New tasks are prepended with `Medium` priority and use `General` unless added from a category card. All, Pending, and Completed filters drive the list and count. |
 | Voice input | The microphone starts a single final-result recognition session using the standard or WebKit-prefixed browser API in a secure context. It requests up to five alternatives with `en-IN`. The UI reports start, listening, and common errors. |
 | Commands | Regex parsing recognizes add, complete, delete, and filter commands. The app uses the first recognized action and can recover a missing or unmatched title from alternatives for that same action. If the first complete title has no match, the later matches must agree on one task. Feedback displays the interpreted transcript when a command or task could not be identified. Unrecognized speech fills the manual entry field. |
 | Task matching | The app normalizes titles, including spoken equivalents for C++ and C#, while retaining letters and numbers from other writing systems. It prefers exact normalized matches, falls back to word containment, and refuses multiple matches. Voice completion sets `completed` to true. Voice deletion requires the user to confirm the matched title and checks that the selected task still exists with that title. |
 | Persistence | The browser reads and writes a JSON array under `voxtask_tasks` in LocalStorage. Records have `id`, `title`, `category`, `priority`, and `completed`. Numeric IDs are accepted from existing data and new tasks use random string IDs. Missing storage loads three sample tasks, and a valid empty array stays empty. When a payload or record is invalid, the original data stays intact and the workspace reports that changes are session-only. Writes that fail also surface a warning. Data belongs to the browser origin. |
-| Interface | A single Aurora Glass task workspace with responsive CSS, voice status, task editing, and filter controls. The workspace label is static. |
+| Interface | A responsive Task Board with project cards, a date strip, a time rail, and live completion counts. My Tasks shows a flat list with status filters. Both routes share quick capture, the voice assistant, and task state. |
+| Board cards | Board cards group tasks by their existing categories. Empty cards and optional card dates and hours are stored separately under `voxtask_board_cards`. Date and time selections keep unscheduled cards visible. |
 
 The repository contains the frontend and a reserved server directory. Authentication, a backend, a cloud database, model calls, and spoken responses are future work. The README links to the existing Vercel demo. The live deployment was outside the verification scope.
 
@@ -32,7 +33,13 @@ The workspace page owns filter, edit, and confirmation state. Task and voice com
 | Focus | Pomodoro, tracked focus sessions, daily goals, and quick notes. |
 | Personal workspace | Registration, login, profiles, cloud sync, settings, theme customization, and isolated user data. |
 
-The proposed application includes Dashboard, My Tasks, AI Assistant, Calendar, Analytics, Focus, Settings, Login, and Registration, with assistant access throughout the authenticated workspace. The visual direction is premium minimalism with subtle futuristic elements. Linear, Notion, and modern assistant interfaces inform the exploration. The candidate palette uses `#101014`, `#1B1B23`, `#8B5CF6`, `#C4B5FD`, and `#F4F4F5`. Branding, typography, palette, and interaction patterns require a design review before the Phase 2 redesign.
+The proposed application includes Dashboard, My Tasks, AI Assistant, Calendar, Analytics, Focus, Settings, Login, and Registration, with assistant access throughout the authenticated workspace. The Task Board and My Tasks share the approved Phase 2 visual direction.
+
+### Phase 2 design
+
+- The approved Figma Task Board uses deep purple navigation, a light lavender time rail with black labels, and a pale workspace with white project cards. The voice assistant and task progress sit above the cards.
+- Navigation becomes a compact top bar on narrow screens. Both routes offer the same voice controls and quick task entry.
+- Board cards display saved task categories and optional card schedules. My Tasks shows all categories and completion filters. Progress is calculated from saved tasks.
 
 ## Target architecture
 

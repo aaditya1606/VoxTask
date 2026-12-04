@@ -33,7 +33,7 @@ Audit date is 4 December 2026. The starting checkout was clean at `9d811bb` on `
 3. [x] **Extract task and voice logic.** Split workspace UI, task state, storage, command parsing, matching, and speech recognition. Kept the existing storage key and numeric IDs. Added a malformed-data recovery warning, collision-resistant IDs for new tasks, parser fixes, and confirmation with a title recheck for voice deletion.
 4. [x] **Set up routing and Tailwind.** Mounted the workspace at `/` using React Router. Added prefixed Tailwind utilities with Preflight omitted to preserve the existing Aurora Glass styles.
 5. [x] **Clean and document.** Removed unreferenced starter assets, unused CSS, and transcript and task-title debug logging. Updated the README and product specification with the new structure and actual command flow.
-6. [ ] **Finish verification before Phase 2.** A clean temporary copy passed `npm ci`, lint, all 10 regression tests, and a production build on Node `v26.13.1` and npm `11.20.0`. Local Chrome checks passed against Vite development and production preview. A live microphone test remains open.
+6. [x] **Verify the foundation.** A clean temporary copy passed `npm ci`, lint, all 10 regression tests, and a production build on Node `v26.13.1` and npm `11.20.0`. Local Chrome checks passed against Vite development and production preview. The owner approved moving to Phase 2 planning while live microphone accuracy remains open.
 
 ### Phase 1 acceptance checks
 
@@ -42,15 +42,20 @@ Audit date is 4 December 2026. The starting checkout was clean at `9d811bb` on `
 - [x] Check first run, legacy records, intentionally empty storage, reload, malformed payload preservation, and a simulated write failure using isolated test data.
 - [x] Simulate speech start, stop, permission errors, unsupported API, duplicate results, and late callbacks. Verify manual task input with speech unavailable.
 - [x] Check keyboard submission and visible focus. Compare computed Aurora Glass styles against the baseline at 1200, 360, and 320 pixels, and load `/` on the dev server and production preview.
-- [ ] Test actual speech recognition with a live microphone on localhost or HTTPS. The local browser tests used simulated speech and permission events.
+- [ ] Improve and retest live microphone accuracy. Complete and delete worked during the owner's retest, but recognition was still inconsistent. The owner deferred further tuning.
 
-During live use, completion and deletion took several attempts. The follow-up accepts conversational phrasing, uses alternatives for the same action when a title is missing or unmatched, and shows what the browser heard when it cannot act. The 13 regression tests, lint, and production build passed. A Chrome smoke test with in-memory fixtures covered completion, the deletion prompt and cancellation, and feedback for an unmatched title. Live microphone recognition is still pending a retest.
+The first voice follow-up accepts conversational phrasing, uses alternatives for the same action when a title is missing or unmatched, and shows what the browser heard when it cannot act. The 13 regression tests, lint, and production build passed. A Chrome smoke test with in-memory fixtures covered completion, the deletion prompt and cancellation, and feedback for an unmatched title.
 
 ## Phase 2 · UI redesign
 
-- [ ] Approve branding, design tokens, typography, themes, and interaction patterns with the owner.
-- [ ] Build reusable UI components, navigation, and app layout with shared assistant access.
-- [ ] Redesign Dashboard and My Tasks. Verify responsive views, keyboard navigation, accessible feedback, and themes.
+- [x] Propose a dark-first design, screen layouts, and a responsive navigation pattern for review.
+- [x] Approve the purple-and-lavender Task Board in Figma, with black time labels and the voice assistant and progress above the cards.
+- [x] Add design tokens and a shared shell in `client/src/`. Both routes share task and voice state, responsive navigation, and keyboard-accessible capture controls.
+- [x] Build the Board with live progress, category cards, quick capture, and a date and time rail. Persist optional card schedules separately from task records.
+- [x] Build My Tasks at `/tasks` with create, edit, complete, reopen, delete, and status filters.
+- [x] Verify the approved layout at desktop and 320px widths, including the three local Figma SVGs and their rendered dimensions. Verify date and time filtering, card and task persistence through reload, task edits and status changes, direct loading of `/tasks`, shared voice feedback and simulated deletion confirmation, and keyboard focus in Chrome. All 17 regression tests, lint, and the production build passed.
+
+Theme customization remains part of the future workspace settings. Live microphone accuracy is tracked in Phase 1.
 
 ## Phase 3 · Backend and database
 

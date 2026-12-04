@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  boardDays,
+  boardGroups,
+  cardIsVisible,
+  loadBoardCards,
+  localDateKey,
+} from "../client/src/features/board/boardModel.js";
+import { createTask } from "../client/src/features/tasks/taskModel.js";
+
+test("legacy tasks retain their categories and explicit board cards can be empty", () => {
+  const legacy = { id: 7, title: "Read a chapter", category: "Study", priority: "Low", completed: false };
+  const newTask = createTask(" Review notes ", "Study");
+  const groups = boardGroups([legacy, newTask], [{ name: "Personal", date: "", hour: "" }]);
+
+  assert.deepEqual(groups.map((group) => group.name), ["Personal", "Study"]);
+  assert.deepEqual(groups[0].tasks, []);
+  assert.deepEqual(groups[1].tasks, [legacy, newTask]);
+  assert.equal(newTask.title, "Review notes");
+  assert.equal(createTask("New task").category, "General");
+});
+
+test("date and hour filters keep unscheduled cards and only exclude mismatches", () => {
+  const dated = { name: "Study", date: "2026-12-04", hour: "10:00" };
+  const unscheduled = { name: "Personal", date: "", hour: "" };
+  assert.equal(cardIsVisible(dated, "2026-12-04", ""), true);
+  assert.equal(cardIsVisible(dated, "2026-12-04", "11:00"), false);
+  assert.equal(cardIsVisible(dated, "2026-12-05", ""), false);
+  assert.equal(cardIsVisible(unscheduled, "2026-12-05", "11:00"), true);
+});
+
+test("the date strip spans calendar boundaries", () => {
+  const days = boardDays("2024-02-27").map(localDateKey);
+  assert.deepEqual(days.slice(0, 4), ["2024-02-27", "2024-02-28", "2024-02-29", "2024-03-01"]);
+  assert.equal(days.length, 11);
+});
+
+test("board settings reject impossible dates, unknown times, and duplicate names", () => {
+  const read = (cards) => loadBoardCards({ getItem: () => JSON.stringify(cards) });
+  const card = { name: "Study", date: "2026-12-04", hour: "10:00" };
+  assert.deepEqual(read([card]), [card]);
+  assert.deepEqual(loadBoardCards({ getItem: () => null }), []);
+  assert.throws(() => read([{ ...card, date: "2026-02-29" }]), /Invalid saved board cards/);
+  assert.throws(() => read([{ ...card, hour: "10:30" }]), /Invalid saved board cards/);
+  assert.throws(() => read([card, card]), /Invalid saved board cards/);
+});
