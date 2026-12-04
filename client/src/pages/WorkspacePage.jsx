@@ -12,7 +12,8 @@ import { taskDetails, taskSubtasks } from "../features/tasks/taskModel.js";
 import { normalizeRepeat } from "../features/tasks/taskRecurrence.js";
 import { useTasks } from "../features/tasks/useTasks.js";
 import { useSpeechRecognition } from "../features/voice/useSpeechRecognition.js";
-import { detectVoiceCommand, findMatchingTasks, getBestVoiceCommand } from "../features/voice/voiceCommands.js";
+import { planCommandSequence } from "../features/voice/commandSequence.js";
+import { detectVoiceCommand, findCommandTasks, getBestVoiceCommand } from "../features/voice/voiceCommands.js";
 import { isLocalDateKey } from "../lib/localDate.js";
 
 const displayDate = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
@@ -40,6 +41,7 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant 
   const [taskMoveMessage, setTaskMoveMessage] = useState("");
   const [editingTask, setEditingTask] = useState(null);
   const [pendingDeletion, setPendingDeletion] = useState(null);
+  const [pendingSequence, setPendingSequence] = useState(null);
   const [deletedTask, setDeletedTask] = useState(null);
   const [formCategory, setFormCategory] = useState(null);
   const [date, setDate] = useState(() => localDateKey(new Date()));
@@ -132,13 +134,7 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant 
   }
 
   function handleMatchingCommand(command, transcript, currentTasks, report, source) {
-    const matchedTitles = findMatchingTasks(command.taskTitle, currentTasks);
-    const sameSeries = matchedTitles[0]?.seriesId !== undefined &&
-      matchedTitles.every((task) => task.seriesId === matchedTitles[0].seriesId);
-    const pendingOccurrences = sameSeries ? matchedTitles.filter((task) => !task.completed) : [];
-    const matches = command.intent === "complete_task" && pendingOccurrences.length === 1
-      ? pendingOccurrences
-      : matchedTitles;
+    const matches = findCommandTasks(command, currentTasks);
     if (matches.length === 0) {
       report(source === "voice"
         ? `I heard “${transcript}” but couldn't find that task. Try saying its full title.`
@@ -180,6 +176,36 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant 
     return true;
   }
 
+  function applyCommandSequence(plan, report) {
+    if (getTasks() !== plan.originalTasks || plan.renamedIds.has(editingTask?.id)) {
+      report("The workspace changed. Run the sequence again to review the current tasks.");
+      return false;
+    }
+    if (plan.tasks !== plan.originalTasks && !saveTaskList(plan.tasks)) {
+      report("Couldn’t save the sequence. No steps were applied.");
+      return false;
+    }
+    if (plan.lastDeletion) setDeletedTask(plan.lastDeletion);
+    if (plan.deletions.includes(editingTask?.id)) setEditingTask(null);
+    setActiveFilter(plan.filter);
+    report(`Applied ${plan.descriptions.length} steps.`);
+    return true;
+  }
+
+  function handleCommandSequence(commands, currentTasks, report) {
+    const plan = planCommandSequence(commands, currentTasks, editingTask?.id);
+    if (plan.error) {
+      report(plan.error);
+      return false;
+    }
+    if (plan.deletions.length) {
+      setPendingSequence(plan);
+      report("");
+      return true;
+    }
+    return applyCommandSequence(plan, report);
+  }
+
   function handleVoiceCommand(result, report) {
     const currentTasks = getTasks();
     const { command, transcript } = getBestVoiceCommand(result, currentTasks);
@@ -198,7 +224,10 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant 
     const isVoice = source === "voice";
     setMessage("");
     setPendingDeletion(null);
+    setPendingSequence(null);
     switch (command.intent) {
+      case "sequence":
+        return handleCommandSequence(command.steps, currentTasks, report);
       case "add_task":
         addToList(command.taskTitle);
         report(`Task added successfully: ${command.taskTitle}`);
@@ -280,7 +309,10 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant 
   }
 
   function toggleWorkspaceVoice() {
-    if (status === "idle") setPendingDeletion(null);
+    if (status === "idle") {
+      setPendingDeletion(null);
+      setPendingSequence(null);
+    }
     toggleVoice();
   }
 
@@ -361,6 +393,15 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant 
             onToggle={toggleWorkspaceVoice}
             onCommand={handleTypedCommand}
             pendingDeletion={pendingDeletion}
+            pendingSequence={pendingSequence}
+            onConfirmSequence={() => {
+              applyCommandSequence(pendingSequence, setVoiceMessage);
+              setPendingSequence(null);
+            }}
+            onCancelSequence={() => {
+              setPendingSequence(null);
+              setVoiceMessage("Sequence canceled. No steps were applied.");
+            }}
             onConfirm={confirmCommandDeletion}
             onCancel={() => {
               setPendingDeletion(null);

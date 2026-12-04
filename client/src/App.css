@@ -406,6 +406,7 @@
 
 .input-message { color: #a5322f; }
 .voice-confirmation { margin-top: 8px; }
+.voice-sequence-steps { margin: 6px 0 10px; padding-inline-start: 24px; font-size: 13px; overflow-wrap: anywhere; }
 
 .task-progress { color: var(--progress-ink); }
 .task-progress h2 { font-size: 20px; }

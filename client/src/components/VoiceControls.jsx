@@ -8,7 +8,10 @@ const buttonLabels = {
   stopping: "Stopping…",
 };
 
-export default function VoiceControls({ status, message, onToggle, onCommand, pendingDeletion, onConfirm, onCancel }) {
+export default function VoiceControls({
+  status, message, onToggle, onCommand, pendingDeletion, onConfirm, onCancel,
+  pendingSequence, onConfirmSequence, onCancelSequence,
+}) {
   const active = status !== "idle";
   const [commandText, setCommandText] = useState("");
 
@@ -24,7 +27,7 @@ export default function VoiceControls({ status, message, onToggle, onCommand, pe
         <span className="voice-icon"><img src={microphone} width="24" height="24" alt="" /></span>
         <div>
           <h2 id="voice-title">Voice assistant</h2>
-          <p>Try “Complete” followed by a task title.</p>
+          <p>Try “Add task Buy milk, then show pending tasks”.</p>
         </div>
       </div>
       <button
@@ -67,6 +70,20 @@ export default function VoiceControls({ status, message, onToggle, onCommand, pe
           <button type="button" className="secondary-button" onClick={onCancel}>
             {pendingDeletion.source === "voice" ? "Cancel voice deletion" : "Cancel deletion"}
           </button>
+        </div>
+      )}
+      {pendingSequence && (
+        <div className="voice-confirmation" role="group" aria-labelledby="sequence-confirm-title">
+          <p id="sequence-confirm-title" className="voice-message" role="status">
+            This sequence deletes tasks. Review all steps before applying.
+          </p>
+          <ol className="voice-sequence-steps">
+            {pendingSequence.descriptions.map((step, index) => <li key={index}>{step}</li>)}
+          </ol>
+          <div className="task-actions">
+            <button type="button" className="delete-button" onClick={onConfirmSequence}>Apply sequence</button>
+            <button type="button" className="secondary-button" onClick={onCancelSequence}>Cancel sequence</button>
+          </div>
         </div>
       )}
     </section>

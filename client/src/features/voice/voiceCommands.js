@@ -1,4 +1,23 @@
 export function detectVoiceCommand(transcript) {
+  const text = String(transcript || "").trim().replace(/\s+/g, " ");
+  const parsedSteps = [];
+  let start = 0;
+
+  for (const match of text.matchAll(/"[^"]*"|(?:,\s*|\s+(?:and\s+)?)then(?=\s|$)/gi)) {
+    const separator = match[0];
+    if (separator.startsWith('"')) continue;
+    if (!separator.startsWith(",") && detectSingleCommand(text.slice(match.index + separator.length)).intent === "unknown") {
+      continue;
+    }
+    parsedSteps.push(detectSingleCommand(text.slice(start, match.index)));
+    start = match.index + separator.length;
+  }
+  if (!parsedSteps.length) return detectSingleCommand(text);
+  parsedSteps.push(detectSingleCommand(text.slice(start)));
+  return { intent: "sequence", steps: parsedSteps };
+}
+
+function detectSingleCommand(transcript) {
   const text = String(transcript || "")
     .trim()
     .replace(/\s+/g, " ")
@@ -27,7 +46,7 @@ export function detectVoiceCommand(transcript) {
   );
 
   if (addMatch) {
-    const taskTitle = addMatch[1].trim();
+    const taskTitle = addMatch[1].trim().replace(/^"([^"]*)"$/, "$1").trim();
     return taskTitle
       ? { intent: "add_task", taskTitle }
       : { intent: "add_task_missing_title" };
@@ -259,4 +278,13 @@ export function findMatchingTasks(requestedTitle, tasks) {
   });
 
   return matchingTasks;
+}
+
+export function findCommandTasks(command, tasks) {
+  const matches = findMatchingTasks(command.taskTitle, tasks);
+  if (command.intent !== "complete_task") return matches;
+  const seriesId = matches[0]?.seriesId;
+  if (seriesId === undefined || !matches.every((task) => task.seriesId === seriesId)) return matches;
+  const pending = matches.filter((task) => !task.completed);
+  return pending.length === 1 ? pending : matches;
 }

@@ -97,6 +97,8 @@ You can also enter commands in **Type a command** in the Voice Assistant. Press 
 
 When a title contains “to”, put the titles in quotes when typing, as in `Rename "Send notes to Sam" to "Send notes to Jo"`.
 
+To run several commands together, separate them with **then**, as in `Add task Buy milk, then show pending tasks`. Each step can refer to changes from earlier steps. If a step can’t be resolved, VoxTask leaves the task list as it was. A sequence that deletes tasks shows all steps for confirmation before applying them.
+
 1. Open VoxTask in a supported browser.
 2. Click **Voice** in the sidebar or **Start listening** in the voice assistant.
 3. Allow microphone access when prompted.
