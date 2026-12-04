@@ -68,7 +68,7 @@ Theme customization remains part of the future workspace settings. Live micropho
 - [x] Add a local Express workspace API, Zod payload validation, error handling, and environment configuration. The API test covers unauthorized requests, validation, separate accounts, and stale revisions using a simulated Supabase service.
 - [x] Apply the workspace migration in the project's SQL Editor. Verify live that anonymous reads and writes are denied, owners can read and update their workspace, another account cannot access it, and a stale revision is rejected. The database checks rolled back their fixtures.
 - [x] Verify sign-in and the signed-in workspace against the hosted project. The owner confirmed their app account and signed in. A temporary browser task saved to the live workspace, reloaded successfully, and was removed with a second verified cloud save.
-- [ ] Add profile editing.
+- [x] Add profile display name editing using Supabase Auth user metadata. A disposable browser session verified saving and clearing a name, reloading the saved name, recovering from a rejected save, and preserving the imported task and guest copy.
 - [ ] Verify guest import against the live service with disposable browser data. Import is explicit and available in an empty cloud workspace. Unit tests cover copying existing browser data without changing it, preserving a conflicting draft, and keeping an empty workspace eligible for import after it has saved.
 
 The local API proxy returned HTTP 200 for health and 401 without a user session. All 36 tests, lint, and the configured production build passed. Tests cover guest data preservation, simultaneous edits and saves, retry after a lost response, and keeping conflicting drafts isolated by account.

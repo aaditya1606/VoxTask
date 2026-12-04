@@ -31,7 +31,7 @@ The workspace page owns filter, edit, and confirmation state. Task and voice com
 | Calendar and reminders | The local Agenda has a monthly calendar, daily deadlines and scheduled cards, overdue work, and upcoming tasks. Scheduled reminders, recurring reminders, and push notifications are planned. |
 | Analytics | Daily, weekly, and monthly reports, completion rates, streaks, activity heatmaps, category distribution, and AI-generated insights. |
 | Focus | Pomodoro, tracked focus sessions, daily goals, and quick notes. |
-| Personal workspace | Registration, login, profiles, cloud sync, settings, theme customization, and isolated user data. |
+| Personal workspace | Registration, login, display name editing, cloud sync, and isolated user data are implemented. Workspace settings and theme customization are planned. |
 
 The proposed application includes Dashboard, My Tasks, AI Assistant, Calendar, Analytics, Focus, Settings, Login, and Registration, with assistant access throughout the authenticated workspace. The Task Board and My Tasks share the approved Phase 2 visual direction.
 

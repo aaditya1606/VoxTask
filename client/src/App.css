@@ -223,6 +223,7 @@
 }
 .account-toolbar { justify-content: space-between; overflow-wrap: anywhere; }
 .account-form { align-items: end; }
+.profile-form { margin-top: 8px; }
 .account-form label { display: grid; gap: 4px; }
 .account-form input {
   min-width: 0;

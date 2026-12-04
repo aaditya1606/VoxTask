@@ -1,6 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import WorkspacePage from "../../pages/WorkspacePage.jsx";
 import { authClient, authProject } from "./authClient.js";
+import { displayNameFor } from "./profile.js";
+import ProfileEditor from "./ProfileEditor.jsx";
 import { createWorkspaceSync, readGuestWorkspace, requestWorkspace } from "./workspaceSync.js";
 
 function SignInPanel() {
@@ -88,6 +90,7 @@ function CloudBoard({ controller, user, reload, signOut }) {
   const [view, setView] = useState(0);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const canImport = controller.canImportGuest();
+  const displayName = displayNameFor(user);
 
   useEffect(() => {
     if (status !== "synced") {
@@ -117,7 +120,11 @@ function CloudBoard({ controller, user, reload, signOut }) {
   const panel = (
     <section className="account-panel" aria-label="Cloud workspace">
       <div className="account-toolbar">
-        <div><strong>{user.email}</strong><p role="status">{labels[status]}</p></div>
+        <div>
+          <strong>{displayName || user.email}</strong>
+          {displayName && <p>{user.email}</p>}
+          <p role="status">{labels[status]}</p>
+        </div>
         <div className="account-actions">
           {canImport && <button className="secondary-button" onClick={importTasks}>Import browser tasks</button>}
           {status === "synced" && <button className="secondary-button" onClick={() => reload(false)}>Refresh from cloud</button>}
@@ -131,6 +138,7 @@ function CloudBoard({ controller, user, reload, signOut }) {
           <button className="secondary-button" onClick={signOut}>Sign out</button>
         </div>
       </div>
+      <ProfileEditor user={user} />
       {confirmDiscard && (
         <div className="account-actions">
           <span>Replace this tab’s draft with the saved cloud workspace?</span>
