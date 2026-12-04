@@ -8,6 +8,7 @@ import {
   deleteCardKeepingTasks,
   loadBoardCards,
   localDateKey,
+  renameBoardCard,
 } from "../client/src/features/board/boardModel.js";
 import { createTask } from "../client/src/features/tasks/taskModel.js";
 
@@ -116,4 +117,24 @@ test("a task storage failure prevents the card write, and a card storage failure
     saveTaskList() { return ++attempts === 1; },
     removeCard() { return false; },
   }), { status: "tasks-moved", destination: "General" });
+});
+
+test("renaming a card preserves its schedule and task details", () => {
+  const cards = [{ name: "Study", date: "2026-12-04", hour: "23:00" }];
+  const tasks = [{ id: 1, category: "Study", dueDate: "2026-12-04", completed: true }];
+  assert.equal(renameBoardCard("Study", "Research", tasks, cards, {
+    saveTaskList(next) { assert.deepEqual(next, [{ ...tasks[0], category: "Research" }]); return true; },
+    saveCardList(next) { assert.deepEqual(next, [{ ...cards[0], name: "Research" }]); return true; },
+  }), "renamed");
+  assert.equal(renameBoardCard("Study", "other", tasks, [...cards, { name: "Other" }], {}), "duplicate");
+  assert.equal(renameBoardCard("Study", "Research", tasks, [], {
+    saveTaskList() { return true; },
+    saveCardList() { assert.fail("An implicit card has no saved schedule"); },
+  }), "renamed");
+  const written = [];
+  assert.equal(renameBoardCard("Study", "Research", tasks, cards, {
+    saveTaskList(next) { written.push(next); return true; },
+    saveCardList() { return false; },
+  }), "card-write-failed");
+  assert.deepEqual(written, [[{ ...tasks[0], category: "Research" }], tasks]);
 });

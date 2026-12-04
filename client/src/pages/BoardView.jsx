@@ -37,7 +37,24 @@ function CardSchedule({ card, onSave }) {
   );
 }
 
-function BoardCard({ card, taskListProps, onSchedule, onAddTask, onDelete }) {
+function BoardCard({ card, taskListProps, onSchedule, onAddTask, onDelete, onRename }) {
+  const [renaming, setRenaming] = useState(false);
+  const [renameError, setRenameError] = useState("");
+
+  function submitRename(event) {
+    event.preventDefault();
+    const name = String(new FormData(event.currentTarget).get("name")).trim();
+    if (!name) {
+      setRenameError("Enter a card name.");
+      return;
+    }
+    const result = onRename(card.name, name);
+    if (result === "renamed") setRenaming(false);
+    else if (result === "duplicate") setRenameError("A card with that name already exists.");
+    else if (result === "tasks-renamed") setRenameError(`Tasks moved to ${name}. Please try renaming the remaining card again.`);
+    else setRenameError("Couldn't save the card name. Please try again.");
+  }
+
   return (
     <article className="board-card">
       <div className="board-card-content">
@@ -45,6 +62,14 @@ function BoardCard({ card, taskListProps, onSchedule, onAddTask, onDelete }) {
           <h2>{card.name}</h2>
           <CardSchedule card={card} onSave={onSchedule} />
         </div>
+        {renaming && (
+          <form className="rename-card-form" onSubmit={submitRename}>
+            <input name="name" aria-label="New card name" defaultValue={card.name} autoFocus required />
+            <button type="submit" className="add-button">Save</button>
+            <button type="button" className="secondary-button" onClick={() => setRenaming(false)}>Cancel</button>
+            {renameError && <p className="input-message" role="alert">{renameError}</p>}
+          </form>
+        )}
         <TaskList
           {...taskListProps}
           tasks={card.visibleTasks}
@@ -62,7 +87,18 @@ function BoardCard({ card, taskListProps, onSchedule, onAddTask, onDelete }) {
         >
           + Add task
         </button>
-        <button type="button" className="card-delete" onClick={() => onDelete(card.name)} aria-label={`Delete card ${card.name}`}>
+        <button
+          type="button"
+          className="card-secondary"
+          aria-label={`Rename card ${card.name}`}
+          onClick={() => {
+            setRenameError("");
+            setRenaming(true);
+          }}
+        >
+          Rename
+        </button>
+        <button type="button" className="card-secondary" onClick={() => onDelete(card.name)} aria-label={`Delete card ${card.name}`}>
           Delete card
         </button>
       </div>
@@ -109,7 +145,7 @@ function DeleteCardDialog({ card, error, onCancel, onConfirm }) {
 
 export default function BoardView() {
   const {
-    tasks, taskListProps, date, hour, boardCards, searchQuery, openTaskForm, viewSchedule, deleteBoardCard,
+    tasks, taskListProps, date, hour, boardCards, searchQuery, openTaskForm, viewSchedule, deleteBoardCard, renameCard,
   } = useOutletContext();
   const { cards, saveCard, warning } = boardCards;
   const [addingCard, setAddingCard] = useState(false);
@@ -182,6 +218,7 @@ export default function BoardView() {
                 taskListProps={taskListProps}
                 onSchedule={scheduleCard}
                 onAddTask={openTaskForm}
+                onRename={renameCard}
                 onDelete={(name) => {
                   setPendingCardName(name);
                   setDeleteError("");

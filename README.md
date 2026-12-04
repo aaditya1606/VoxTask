@@ -116,6 +116,12 @@ Edit a task and choose **Card** to move it to another card, including an empty o
 
 In **My Tasks**, filter by priority or due date alongside search and status. **Overdue** shows incomplete tasks past their due date. **Next 7 days** covers tomorrow through seven days from today. **Clear filters** resets status, priority, and due date while keeping the search text and sort order.
 
+- Use **Rename** on a board card to update its name and task assignments while retaining its schedule.
+- Open **Subtasks** under a task to add and check off checklist items.
+- Choose **Repeat** and a due date when adding or editing a task. Completing a repeating task creates its next scheduled occurrence and resets its checklist.
+- Use **Undo** after deleting a task to restore the most recent task deleted in the current tab.
+- Open **Agenda** to browse the monthly calendar, see scheduled cards and tasks due on the selected date, and review overdue and upcoming tasks.
+
 ## 📦 Production Build
 
 To generate an optimized production build, run:

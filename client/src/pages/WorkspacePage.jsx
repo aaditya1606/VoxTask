@@ -4,12 +4,16 @@ import { DateStrip, TimeRail } from "../components/BoardCalendar.jsx";
 import TaskForm from "../components/TaskForm.jsx";
 import TaskProgress from "../components/TaskProgress.jsx";
 import VoiceControls from "../components/VoiceControls.jsx";
-import { boardDate, boardRangeEnd, deleteCardKeepingTasks, localDateKey } from "../features/board/boardModel.js";
+import {
+  boardDate, boardRangeEnd, deleteCardKeepingTasks, localDateKey, renameBoardCard,
+} from "../features/board/boardModel.js";
 import { useBoardCards } from "../features/board/useBoardCards.js";
-import { taskDetails } from "../features/tasks/taskModel.js";
+import { taskDetails, taskSubtasks } from "../features/tasks/taskModel.js";
+import { normalizeRepeat } from "../features/tasks/taskRecurrence.js";
 import { useTasks } from "../features/tasks/useTasks.js";
 import { useSpeechRecognition } from "../features/voice/useSpeechRecognition.js";
 import { findMatchingTasks, getBestVoiceCommand } from "../features/voice/voiceCommands.js";
+import { isLocalDateKey } from "../lib/localDate.js";
 
 const displayDate = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
 
@@ -18,11 +22,14 @@ function BrandMark() {
 }
 
 function readTaskDetails(data, fallbackPriority) {
-  return taskDetails(data.get("priority"), data.get("dueDate"), fallbackPriority);
+  const details = taskDetails(data.get("priority"), data.get("dueDate"), fallbackPriority);
+  return { ...details, repeat: normalizeRepeat(data.get("repeat"), details.dueDate) };
 }
 
 export default function WorkspacePage() {
-  const { tasks, storageWarning, getTasks, addTask, editTask, deleteTask, saveTaskList } = useTasks();
+  const {
+    tasks, storageWarning, getTasks, addTask, editTask, completeTask, deleteTask, restoreTask, saveTaskList,
+  } = useTasks();
   const boardCards = useBoardCards();
   const [newTask, setNewTask] = useState("");
   const [message, setMessage] = useState("");
@@ -33,18 +40,21 @@ export default function WorkspacePage() {
   const [taskMoveMessage, setTaskMoveMessage] = useState("");
   const [editingTask, setEditingTask] = useState(null);
   const [pendingDeletion, setPendingDeletion] = useState(null);
+  const [deletedTask, setDeletedTask] = useState(null);
   const [formCategory, setFormCategory] = useState(null);
   const [date, setDate] = useState(() => localDateKey(new Date()));
   const [stripStart, setStripStart] = useState(date);
   const [hour, setHour] = useState("");
   const { status, voiceMessage, setVoiceMessage, toggleVoice } = useSpeechRecognition(handleVoiceCommand);
   const isBoard = Boolean(useMatch({ path: "/", end: true }));
+  const isAgenda = Boolean(useMatch("/agenda"));
+  const showCalendar = isBoard || isAgenda;
   const cardNames = [...new Set([
     "General", ...boardCards.cards.map((card) => card.name), ...tasks.map((task) => task.category),
   ])];
 
   function selectDate(day) {
-    if (!day) return;
+    if (!isLocalDateKey(day)) return;
     setDate(day);
     const lastDay = localDateKey(boardRangeEnd(stripStart));
     if (day < stripStart || day > lastDay) setStripStart(day);
@@ -84,9 +94,17 @@ export default function WorkspacePage() {
   }
 
   function removeFromList(id) {
-    deleteTask(id);
+    const removed = deleteTask(id);
+    if (removed) setDeletedTask(removed);
     setEditingTask((current) => current?.id === id ? null : current);
     setPendingDeletion((current) => current?.id === id ? null : current);
+  }
+
+  function undoTaskDeletion() {
+    if (restoreTask(deletedTask)) {
+      setTaskMoveMessage(`Restored “${deletedTask.task.title}”.`);
+    }
+    setDeletedTask(null);
   }
 
   function deleteBoardCard(name) {
@@ -95,11 +113,32 @@ export default function WorkspacePage() {
       removeCard: boardCards.removeCard,
     });
     if (result.status === "deleted" && formCategory === name) setFormCategory(result.destination);
+    if (result.status === "deleted" && deletedTask?.task.category === name) {
+      setDeletedTask({ ...deletedTask, task: { ...deletedTask.task, category: result.destination } });
+    }
+    return result;
+  }
+
+  function renameCard(name, newName) {
+    const result = renameBoardCard(name, newName, getTasks(), boardCards.cards, {
+      saveTaskList,
+      saveCardList: boardCards.saveCardList,
+    });
+    if (result === "renamed" && formCategory === name) setFormCategory(newName);
+    if (result === "renamed" && deletedTask?.task.category === name) {
+      setDeletedTask({ ...deletedTask, task: { ...deletedTask.task, category: newName } });
+    }
     return result;
   }
 
   function handleMatchingCommand(command, transcript, currentTasks, report) {
-    const matches = findMatchingTasks(command.taskTitle, currentTasks);
+    const matchedTitles = findMatchingTasks(command.taskTitle, currentTasks);
+    const sameSeries = matchedTitles[0]?.seriesId !== undefined &&
+      matchedTitles.every((task) => task.seriesId === matchedTitles[0].seriesId);
+    const pendingOccurrences = sameSeries ? matchedTitles.filter((task) => !task.completed) : [];
+    const matches = command.intent === "complete_task" && pendingOccurrences.length === 1
+      ? pendingOccurrences
+      : matchedTitles;
     if (matches.length === 0) {
       report(`I heard “${transcript}” but couldn't find that task. Try saying its full title.`);
       return;
@@ -121,7 +160,7 @@ export default function WorkspacePage() {
       report(`"${task.title}" is already completed.`);
       return;
     }
-    editTask(task.id, () => ({ completed: true }));
+    completeTask(task.id, true);
     report(`Successfully completed: ${task.title}`);
   }
 
@@ -186,10 +225,13 @@ export default function WorkspacePage() {
     if (current) {
       const requestedCard = data.get("category");
       const category = cardNames.includes(requestedCard) ? requestedCard : current.category;
+      const details = readTaskDetails(data, current.priority);
       editTask(current.id, () => ({
         title,
         category,
-        ...readTaskDetails(data, current.priority),
+        ...details,
+        repeatDay: details.repeat === current.repeat && details.dueDate === current.dueDate
+          ? current.repeatDay : undefined,
       }));
       if (category !== current.category) setTaskMoveMessage(`Moved “${title}” to ${category || "the unnamed card"}.`);
     }
@@ -205,7 +247,10 @@ export default function WorkspacePage() {
     activeFilter,
     cardNames,
     editingTask,
-    onToggle: (id) => editTask(id, (task) => ({ completed: !task.completed })),
+    onToggle: (id) => {
+      const task = getTasks().find((item) => item.id === id);
+      if (task) completeTask(id, !task.completed);
+    },
     onEdit: (task) => {
       setTaskMoveMessage("");
       setEditingTask({ id: task.id, title: task.title });
@@ -214,6 +259,7 @@ export default function WorkspacePage() {
     onSave: saveEdit,
     onCancel: () => setEditingTask(null),
     onDelete: removeFromList,
+    onSubtasksChange: (id, update) => editTask(id, (task) => ({ subtasks: update(taskSubtasks(task)) })),
   };
 
   return (
@@ -225,6 +271,7 @@ export default function WorkspacePage() {
         <nav aria-label="Workspace">
           <NavLink to="/" end>Board</NavLink>
           <NavLink to="/tasks">Tasks</NavLink>
+          <NavLink to="/agenda">Agenda</NavLink>
           <button
             type="button"
             aria-controls="voice-assistant"
@@ -245,8 +292,8 @@ export default function WorkspacePage() {
         <header className="workspace-heading">
           <div>
             <div className="workspace-wordmark"><BrandMark /><span>VoxTask</span></div>
-            <h1>{isBoard ? "My tasks" : "All tasks"}</h1>
-            {isBoard && (
+            <h1>{isBoard ? "My tasks" : isAgenda ? "Agenda" : "All tasks"}</h1>
+            {showCalendar && (
               <label className="workspace-date">
                 <span aria-hidden="true">{displayDate.format(boardDate(date))}</span>
                 <input
@@ -310,6 +357,13 @@ export default function WorkspacePage() {
           )}
         </section>
         {taskMoveMessage && <p className="board-message" role="status">{taskMoveMessage}</p>}
+        {deletedTask && (
+          <div className="task-undo">
+            <span role="status">Deleted “{deletedTask.task.title}”.</span>
+            <button type="button" className="secondary-button" onClick={undoTaskDeletion}>Undo</button>
+            <button type="button" className="secondary-button" onClick={() => setDeletedTask(null)}>Dismiss</button>
+          </div>
+        )}
         {isBoard && activeFilter !== "all" && (
           <button type="button" className="secondary-button clear-filter" onClick={() => setActiveFilter("all")}>
             Clear {activeFilter} filter
@@ -317,7 +371,7 @@ export default function WorkspacePage() {
         )}
         <Outlet context={{
           tasks, date, hour, boardCards, taskListProps, searchQuery, setActiveFilter, taskSort, setTaskSort,
-          taskFilters, setTaskFilters, openTaskForm, deleteBoardCard,
+          taskFilters, setTaskFilters, openTaskForm, deleteBoardCard, renameCard, selectDate,
           viewSchedule: (day, time) => {
             selectDate(day);
             setHour(time);

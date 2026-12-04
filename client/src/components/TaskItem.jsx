@@ -3,15 +3,18 @@ import checkboxOutline from "../assets/task-checkbox-outline.svg?no-inline";
 import { isTaskOverdue } from "../features/tasks/taskModel.js";
 import { isLocalDateKey, parseLocalDate } from "../lib/localDate.js";
 import TaskDetailsFields from "./TaskDetailsFields.jsx";
+import TaskSubtasks from "./TaskSubtasks.jsx";
+import { repeatOptions } from "../features/tasks/taskRecurrence.js";
 
 const dueDateLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 
 export default function TaskItem({
-  task, compact, cardNames, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete,
+  task, compact, cardNames, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete, onSubtasksChange,
 }) {
   const editing = editingTask?.id === task.id;
   const dueDate = isLocalDateKey(task.dueDate) ? task.dueDate : "";
   const overdue = isTaskOverdue(task);
+  const repeatLabel = repeatOptions.find(([value]) => value === task.repeat)?.[1];
   const actions = (
     <>
       <button type="button" className="edit-button" onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`}>
@@ -47,7 +50,7 @@ export default function TaskItem({
               autoFocus
               required
             />
-            <TaskDetailsFields priority={task.priority} dueDate={dueDate} category={task.category} cardNames={cardNames} />
+            <TaskDetailsFields priority={task.priority} dueDate={dueDate} category={task.category} cardNames={cardNames} repeat={task.repeat} />
             <button type="submit" className="save-edit-button">Save</button>
             <button type="button" className="cancel-edit-button" onClick={onCancel}>Cancel</button>
           </form>
@@ -60,6 +63,8 @@ export default function TaskItem({
                 {overdue ? "Overdue · " : "Due "}{dueDateLabel.format(parseLocalDate(dueDate))}
               </time>
             )}
+            {repeatLabel && <span className="task-repeat">Repeats {repeatLabel.toLowerCase()}</span>}
+            <TaskSubtasks task={task} onUpdate={onSubtasksChange} />
           </>
         )}
       </div>

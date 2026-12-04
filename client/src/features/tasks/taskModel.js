@@ -1,4 +1,5 @@
 import { isLocalDateKey, localDateKey, parseLocalDate } from "../../lib/localDate.js";
+import { nextRepeatDate, normalizeRepeat } from "./taskRecurrence.js";
 
 export const taskPriorities = ["Low", "Medium", "High"];
 const taskTitleOrder = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
@@ -34,17 +35,55 @@ export function taskDetails(priority, dueDate, fallbackPriority = "Medium") {
   };
 }
 
-export function createTask(title, category = "General", details = {}) {
+function createId() {
   const random = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(random, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export function createTask(title, category = "General", details = {}) {
   const { priority, dueDate } = taskDetails(details.priority, details.dueDate);
+  const repeat = normalizeRepeat(details.repeat, dueDate);
   return {
-    id: Array.from(random, (byte) => byte.toString(16).padStart(2, "0")).join(""),
+    id: createId(),
     title: title.trim(),
     category,
     priority,
     completed: false,
     ...(dueDate ? { dueDate } : {}),
+    ...(repeat ? { repeat } : {}),
   };
+}
+
+export function taskSubtasks(task) {
+  return Array.isArray(task.subtasks) ? task.subtasks.filter((item) =>
+    typeof item?.id === "string" && typeof item.title === "string" && typeof item.completed === "boolean",
+  ) : [];
+}
+
+export function createSubtask(title) {
+  return { id: createId(), title: title.trim(), completed: false };
+}
+
+export function setTaskCompletion(tasks, id, completed) {
+  const task = tasks.find((item) => item.id === id);
+  if (!task || task.completed === completed) return tasks;
+  const dueDate = completed && !task.generatedNext
+    ? nextRepeatDate(task.dueDate, task.repeat, task.repeatDay)
+    : "";
+  if (!dueDate) return tasks.map((item) => item.id === id ? { ...item, completed } : item);
+
+  const seriesId = task.seriesId ?? task.id;
+  const next = {
+    ...createTask(task.title, task.category, { ...task, dueDate }),
+    priority: task.priority,
+    seriesId,
+  };
+  if (task.repeat === "monthly") next.repeatDay = task.repeatDay || parseLocalDate(task.dueDate).getDate();
+  const subtasks = taskSubtasks(task);
+  if (subtasks.length) next.subtasks = subtasks.map(({ title }) => createSubtask(title));
+  return [next, ...tasks.map((item) =>
+    item.id === id ? { ...item, completed: true, seriesId, generatedNext: true } : item,
+  )];
 }
 
 export function isTaskOverdue(task, today = localDateKey(new Date())) {

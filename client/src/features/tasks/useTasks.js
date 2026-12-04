@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { createTask } from "./taskModel.js";
+import { createTask, setTaskCompletion } from "./taskModel.js";
 import { loadTasks, saveTasks } from "./taskStorage.js";
 
 const getStorage = () => window.localStorage;
@@ -54,11 +54,26 @@ export function useTasks() {
     );
   }
 
+  function completeTask(id, completed) {
+    updateTasks((current) => setTaskCompletion(current, id, completed));
+  }
+
   function deleteTask(id) {
-    updateTasks((current) => current.filter((task) => task.id !== id));
+    const index = latestTasks.current.findIndex((task) => task.id === id);
+    if (index === -1) return null;
+    const task = latestTasks.current[index];
+    updateTasks((current) => current.filter((item) => item.id !== id));
+    return { task, index };
+  }
+
+  function restoreTask({ task, index }) {
+    if (latestTasks.current.some((item) => item.id === task.id)) return false;
+    updateTasks((current) => [...current.slice(0, index), task, ...current.slice(index)]);
+    return true;
   }
 
   return {
-    tasks, storageWarning: initial.warning || writeError, getTasks, addTask, editTask, deleteTask, saveTaskList,
+    tasks, storageWarning: initial.warning || writeError, getTasks, addTask, editTask, completeTask,
+    deleteTask, restoreTask, saveTaskList,
   };
 }

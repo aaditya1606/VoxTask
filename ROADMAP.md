@@ -75,9 +75,9 @@ Theme customization remains part of the future workspace settings. Live micropho
 - [x] Add confirmed card deletion with task preservation and removal of card schedules. Verify cancel, empty and populated cards, General fallback, persistence, and storage-failure rollback in Chrome at desktop and mobile widths. All 25 regression tests, lint, and the production build passed.
 - [x] Allow moving tasks between existing cards and sorting My Tasks by due date, priority, or title. Verify moves to scheduled and empty cards, saved categories after reload, sort order with search and filters, and mobile layout in Chrome. All 26 regression tests, lint, and the production build passed.
 - [x] Add priority and due date filters in My Tasks. Verify overdue, today, the next seven days, and undated tasks, along with combined search and sorting, reset behavior, and the mobile layout. All 28 regression tests, lint, and the production build passed.
-- [ ] Add category renaming.
-- [ ] Add subtasks, recurring tasks, and undo for deletion.
-- [ ] Integrate tasks with the calendar, agenda, upcoming dates, and overdue views.
+- [x] Rename board cards while keeping task assignments and schedules. Verify duplicate-name rejection, preserving schedules through reload, and rollback when card storage fails.
+- [x] Add subtasks, daily/weekly/monthly recurrence, and undo for the most recent task deletion in the current tab. Verify completed history, unchecked recurring checklists, ambiguity protections, and simulated voice completion.
+- [x] Add a monthly calendar and daily agenda, scheduled cards, upcoming tasks, and overdue tasks. Direct navigation to `/agenda`, desktop and 320px Chrome checks, all 32 regression tests, lint, and the production build passed.
 
 ## Phase 5 · AI and voice assistant
 

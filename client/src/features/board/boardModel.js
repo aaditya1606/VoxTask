@@ -60,6 +60,27 @@ export function deleteCardKeepingTasks(name, tasks, { saveTaskList, removeCard }
   return { status: "delete-failed" };
 }
 
+export function renameBoardCard(name, newName, tasks, cards, { saveTaskList, saveCardList }) {
+  if (!newName.trim()) return "invalid";
+  const hasTasks = tasks.some((task) => task.category === name);
+  const hasSettings = cards.some((card) => card.name === name);
+  if (!hasTasks && !hasSettings) return "missing";
+  if (newName !== name && boardGroups(tasks, cards).some((card) =>
+    card.name !== name && card.name.toLowerCase() === newName.toLowerCase(),
+  )) return "duplicate";
+  if (newName === name) return "renamed";
+
+  if (hasTasks && !saveTaskList(tasks.map((task) =>
+    task.category === name ? { ...task, category: newName } : task,
+  ))) return "task-write-failed";
+
+  if (!hasSettings || saveCardList(cards.map((card) =>
+    card.name === name ? { ...card, name: newName } : card,
+  ))) return "renamed";
+
+  return hasTasks && !saveTaskList(tasks) ? "tasks-renamed" : "card-write-failed";
+}
+
 export function loadBoardCards(storage) {
   const raw = storage.getItem(BOARD_STORAGE_KEY);
   if (raw === null) return [];

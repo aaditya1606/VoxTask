@@ -32,16 +32,19 @@ export function useBoardCards() {
     persistCards(nextCards);
   }
 
-  function removeCard(name) {
-    const nextCards = cards.filter((card) => card.name !== name);
+  function saveCardList(nextCards) {
     if (!persistCards(nextCards)) return false;
     setCards(nextCards);
     return true;
+  }
+
+  function removeCard(name) {
+    return saveCardList(cards.filter((card) => card.name !== name));
   }
 
   const warning = initial.protected
     ? "VoxTask couldn't read the saved cards. Changes to cards will only last for this session."
     : writeFailed ? "VoxTask couldn't save your card changes in this browser." : "";
 
-  return { cards, saveCard, removeCard, warning };
+  return { cards, saveCard, saveCardList, removeCard, warning };
 }
