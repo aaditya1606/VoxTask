@@ -8,14 +8,15 @@
   --time-rail: #ded3f9;
   --violet: #5441d8;
   --violet-soft: #eae6ff;
-  --voice-surface: #ecf9f8;
   --voice-icon: #ddf1ee;
   --teal: #087e83;
-  --progress-surface: #fffdfc;
   --progress-ink: #3b2726;
   --progress-muted: #745a56;
   --progress-track: #f9dfd8;
   --progress-fill: #ae4338;
+  --glass-surface: rgb(255 255 255 / 68%);
+  --glass-edge: rgb(255 255 255 / 90%);
+  --glass-shadow: inset 0 0 0 1px var(--glass-edge), 0 10px 26px #38276e15;
 }
 
 .workspace {
@@ -51,22 +52,23 @@
 }
 
 .brand-icon {
+  --bar-unit: 1px;
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 31px;
+  gap: calc(4 * var(--bar-unit));
+  height: calc(31 * var(--bar-unit));
 }
 
 .brand-icon span {
-  width: 4px;
-  height: 13px;
+  width: calc(4 * var(--bar-unit));
+  height: calc(13 * var(--bar-unit));
   border-radius: 2px;
   background: currentColor;
 }
 
-.brand-icon span:nth-child(2) { height: 25px; }
-.brand-icon span:nth-child(3) { height: 31px; }
-.brand-icon span:nth-child(4) { height: 21px; }
+.brand-icon span:nth-child(2) { height: calc(25 * var(--bar-unit)); }
+.brand-icon span:nth-child(3) { height: calc(31 * var(--bar-unit)); }
+.brand-icon span:nth-child(4) { height: calc(21 * var(--bar-unit)); }
 
 .workspace-navigation nav {
   display: grid;
@@ -90,6 +92,7 @@
 }
 
 .workspace-navigation nav a[aria-current="page"],
+.workspace-navigation nav button[aria-pressed="true"],
 .workspace-navigation nav :is(a, button):hover {
   background: var(--violet);
 }
@@ -108,32 +111,41 @@
 }
 
 .time-rail {
+  position: sticky;
+  top: 0;
+  align-self: start;
   color: #000;
-  padding-top: 38px;
+  padding-top: 29px;
 }
 
 .time-all {
-  margin: 0 0 7px 13px;
-  padding: 3px 9px;
+  min-height: 36px;
+  margin: 0 6px 9px 12px;
+  padding: 4px 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: inherit;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .time-all[aria-pressed="true"], .time-all:hover { background: var(--board); }
 
 .time-slots {
   display: grid;
-  grid-auto-rows: clamp(54px, 9.5vh, 91px);
+  grid-auto-rows: clamp(28px, calc((100dvh - 86px) / 24), 42px);
   align-items: center;
+  max-height: calc(100dvh - 82px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a596cc transparent;
 }
 
 .time-slots button {
-  min-height: 46px;
+  min-height: 28px;
   margin-left: 12px;
   padding: 0 10px;
   border: 0;
@@ -158,7 +170,11 @@
   min-height: 100vh;
   padding: 29px clamp(20px, 2.2vw, 37px) 48px clamp(22px, 3vw, 48px);
   border-radius: 38px 0 0 38px;
-  background: var(--board);
+  background:
+    radial-gradient(ellipse at 88% 9%, #e0f8f4 0, transparent 42%),
+    radial-gradient(ellipse at 13% 44%, #ebe0fa 0, transparent 53%),
+    radial-gradient(ellipse at 76% 94%, #f3e2f2 0, transparent 46%),
+    var(--board);
 }
 
 .workspace-heading {
@@ -176,7 +192,19 @@
   letter-spacing: -.7px;
 }
 
-.workspace-heading > .add-button { min-width: 118px; margin-top: 13px; }
+.workspace-heading > .add-button { min-width: 118px; align-self: center; }
+
+.workspace-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--nav);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.workspace-wordmark .brand-icon { --bar-unit: .6px; }
 
 .workspace-date {
   position: relative;
@@ -248,7 +276,17 @@
   padding: 17px 20px;
 }
 
-.voice-card { background: var(--voice-surface); }
+.voice-card,
+.task-progress,
+.task-entry,
+.all-tasks-panel,
+.add-card-form,
+.board-card {
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+
+.voice-card { background: rgb(236 249 248 / 65%); }
 .voice-heading { display: flex; align-items: flex-start; gap: 12px; }
 
 .voice-icon {
@@ -301,7 +339,7 @@
 .input-message { color: #a5322f; }
 .voice-confirmation { margin-top: 8px; }
 
-.task-progress { background: var(--progress-surface); color: var(--progress-ink); }
+.task-progress { background: rgb(255 253 252 / 70%); color: var(--progress-ink); }
 .task-progress h2 { font-size: 20px; }
 .task-progress p { color: var(--progress-muted); }
 .task-progress progress {
@@ -329,7 +367,7 @@
 .all-tasks-panel,
 .add-card-form {
   padding: 16px 18px;
-  background: var(--surface);
+  background: var(--glass-surface);
   border-radius: 20px;
 }
 
@@ -359,8 +397,9 @@
 
 .board-column { display: grid; min-width: 0; gap: 20px; }
 
-.board-card { min-width: 0; background: var(--violet); border-radius: 24px; }
-.board-card-content { padding: 16px 16px 12px; border-radius: 24px; background: var(--surface); }
+.board-card { min-width: 0; background: var(--glass-surface); border-radius: 24px; }
+.board-card:focus-within { position: relative; z-index: 2; }
+.board-card-content { padding: 16px 16px 12px; }
 .board-card-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .board-card-heading h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 
@@ -390,13 +429,14 @@
 .card-schedule :is(input, select) { width: 146px; }
 
 .card-add-task {
+  display: block;
   width: 100%;
   min-height: 44px;
   padding: 9px 17px;
   border: 0;
   border-radius: 0 0 24px 24px;
   color: white;
-  background: transparent;
+  background: var(--violet);
   text-align: left;
   font-size: 13px;
   font-weight: 600;
@@ -516,9 +556,9 @@
   .workspace-navigation nav :is(a, button) { min-width: 50px; min-height: 40px; padding: 5px 8px; }
   .workspace-monogram { margin: 0 0 0 auto; }
   .workspace-content { min-height: calc(100vh - 56px); padding: 19px 16px 30px; border-radius: 0; }
-  .time-rail { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 5px 6px 5px 12px; }
-  .time-all { min-height: 36px; margin: 0; }
-  .time-slots { display: flex; min-width: 0; overflow-x: auto; }
+  .time-rail { display: flex; position: static; align-items: center; gap: 10px; min-width: 0; padding: 5px 6px 5px 12px; }
+  .time-all { flex: none; margin: 0; }
+  .time-slots { display: flex; min-width: 0; max-height: none; overflow: auto hidden; }
   .time-slots button {
     min-height: 42px;
     flex: none;
@@ -536,7 +576,7 @@
   .board-cards { grid-template-columns: minmax(0, 1fr); }
   .voice-card, .task-progress { min-height: auto; }
   .voice-button { margin-top: 12px; }
-  .workspace-heading > .add-button { margin-top: 2px; white-space: nowrap; }
+  .workspace-heading > .add-button { white-space: nowrap; }
   .task-item { gap: 5px; }
   .all-tasks-panel { padding-inline: 12px; }
   .all-tasks-panel .task-actions { gap: 2px; }

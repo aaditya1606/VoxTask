@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   boardDays,
   boardGroups,
+  boardHours,
   cardIsVisible,
   loadBoardCards,
   localDateKey,
@@ -28,6 +29,17 @@ test("date and hour filters keep unscheduled cards and only exclude mismatches",
   assert.equal(cardIsVisible(dated, "2026-12-04", "11:00"), false);
   assert.equal(cardIsVisible(dated, "2026-12-05", ""), false);
   assert.equal(cardIsVisible(unscheduled, "2026-12-05", "11:00"), true);
+});
+
+test("the time rail covers midnight through 11 PM and saves off-hour schedules", () => {
+  assert.equal(boardHours.length, 24);
+  assert.deepEqual(boardHours[0], ["00:00", "12 AM"]);
+  assert.deepEqual(boardHours[12], ["12:00", "12 PM"]);
+  assert.deepEqual(boardHours[23], ["23:00", "11 PM"]);
+  const card = { name: "Evening review", date: "", hour: "23:00" };
+  assert.deepEqual(loadBoardCards({ getItem: () => JSON.stringify([card]) }), [card]);
+  assert.equal(cardIsVisible(card, "2026-12-04", ""), true);
+  assert.equal(cardIsVisible(card, "2026-12-04", "00:00"), false);
 });
 
 test("the date strip spans calendar boundaries", () => {

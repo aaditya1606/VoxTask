@@ -81,7 +81,7 @@ Visit the local URL shown in the terminal, usually `http://localhost:5173/`. Run
 ## 🎤 Using Voice Input
 
 1. Open VoxTask in a supported browser.
-2. Click **Start listening** in the voice assistant.
+2. Click **Voice** in the sidebar or **Start listening** in the voice assistant.
 3. Allow microphone access when prompted.
 4. Try “Add a task called buy milk,” “Complete buy milk,” “Show my pending tasks,” or “Delete buy milk.” Review and confirm the named task before a spoken deletion takes effect.
 5. For dictation, speak the task title without a command, review the text in the manual field, and click **Add task**.
@@ -105,7 +105,7 @@ Clearing the browser's site data can remove locally stored tasks.
 
 Each origin has its own task list, so a different host, scheme, or port may show different data. If saved records are malformed, VoxTask keeps the original `voxtask_tasks` value and displays any valid records it can read. Export that value using your browser's storage tools before repairing it. Changes made in that session stay in memory until the saved data has been repaired and the page reloaded.
 
-Board cards use the task category for grouping. Create a card with **Add card**, use its **Add task** action to add items, and open its schedule to assign an optional date or hour. Card schedules use their own browser storage key. Unscheduled cards remain visible while you browse.
+Board cards use the task category for grouping. Create a card with **Add card**, use its **Add task** action to add items, and open its schedule to assign an optional date or hour. The scrollable time rail covers all 24 hours. Select **All time** to show cards at any hour on the selected date. Card schedules use their own browser storage key. Unscheduled cards remain visible while you browse.
 
 ## 📦 Production Build
 

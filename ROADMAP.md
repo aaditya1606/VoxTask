@@ -57,6 +57,8 @@ The first voice follow-up accepts conversational phrasing, uses alternatives for
 
 Theme customization remains part of the future workspace settings. Live microphone accuracy is tracked in Phase 1.
 
+- [x] Apply the glass design follow-up, put the VoxTask wordmark above the heading, and support all 24 hours in card scheduling and the time rail. Verify the All time reset, late-hour scheduling and reload, and sidebar voice start and stop at desktop and mobile widths. All 18 regression tests, lint, and the production build passed. Voice verification used simulated recognition events.
+
 ## Phase 3 · Backend and database
 
 - [ ] Verify free-tier constraints and hosting eligibility before signing up or integrating.

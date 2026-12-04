@@ -29,10 +29,10 @@ export function DateStrip({ start, selected, onSelect }) {
 export function TimeRail({ hour, onSelect }) {
   return (
     <aside className="time-rail" aria-label="Filter board by time">
-      <button className="time-all" type="button" aria-label="All times" aria-pressed={!hour} onClick={() => onSelect("")}>
-        Time
+      <button className="time-all" type="button" aria-pressed={!hour} onClick={() => onSelect("")}>
+        All time
       </button>
-      <div className="time-slots">
+      <div className="time-slots" role="group" aria-label="Hours of the day">
         {boardHours.map(([value, label]) => (
           <button
             key={value}

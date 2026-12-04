@@ -1,10 +1,9 @@
 export const BOARD_STORAGE_KEY = "voxtask_board_cards";
 
-export const boardHours = [
-  ["08:00", "8 AM"], ["09:00", "9 AM"], ["10:00", "10 AM"],
-  ["11:00", "11 AM"], ["12:00", "12 PM"], ["13:00", "1 PM"],
-  ["14:00", "2 PM"], ["15:00", "3 PM"], ["16:00", "4 PM"],
-];
+export const boardHours = Array.from({ length: 24 }, (_, hour) => [
+  `${String(hour).padStart(2, "0")}:00`,
+  `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`,
+]);
 
 export function localDateKey(date) {
   const year = String(date.getFullYear()).padStart(4, "0");

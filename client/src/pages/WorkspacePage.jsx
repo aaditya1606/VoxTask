@@ -12,6 +12,10 @@ import { findMatchingTasks, getBestVoiceCommand } from "../features/voice/voiceC
 
 const displayDate = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
 
+function BrandMark() {
+  return <span className="brand-icon" aria-hidden="true"><span /><span /><span /><span /><span /></span>;
+}
+
 export default function WorkspacePage() {
   const { tasks, storageWarning, getTasks, addTask, editTask, deleteTask } = useTasks();
   const boardCards = useBoardCards();
@@ -159,6 +163,11 @@ export default function WorkspacePage() {
     setEditingTask(null);
   }
 
+  function toggleWorkspaceVoice() {
+    if (status === "idle") setPendingDeletion(null);
+    toggleVoice();
+  }
+
   const taskListProps = {
     activeFilter,
     editingTask,
@@ -174,12 +183,23 @@ export default function WorkspacePage() {
     <div className={`workspace ${isBoard ? "workspace--board" : "workspace--tasks"}`}>
       <aside className="workspace-navigation" aria-label="VoxTask">
         <NavLink to="/" className="workspace-brand" aria-label="VoxTask home">
-          <span className="brand-icon" aria-hidden="true"><span /><span /><span /><span /><span /></span>
+          <BrandMark />
         </NavLink>
         <nav aria-label="Workspace">
           <NavLink to="/" end>Board</NavLink>
           <NavLink to="/tasks">Tasks</NavLink>
-          <button type="button" onClick={() => document.getElementById("voice-start")?.focus()}>Voice</button>
+          <button
+            type="button"
+            aria-controls="voice-assistant"
+            aria-pressed={status !== "idle"}
+            disabled={status === "stopping"}
+            onClick={() => {
+              document.getElementById("voice-start")?.focus();
+              toggleWorkspaceVoice();
+            }}
+          >
+            Voice
+          </button>
         </nav>
         <span className="workspace-monogram" aria-hidden="true">VT</span>
       </aside>
@@ -187,6 +207,7 @@ export default function WorkspacePage() {
       <main className="workspace-content">
         <header className="workspace-heading">
           <div>
+            <div className="workspace-wordmark"><BrandMark /><span>VoxTask</span></div>
             <h1>{isBoard ? "My tasks" : "All tasks"}</h1>
             {isBoard && (
               <label className="workspace-date">
@@ -210,10 +231,7 @@ export default function WorkspacePage() {
           <VoiceControls
             status={status}
             message={voiceMessage}
-            onToggle={() => {
-              if (status === "idle") setPendingDeletion(null);
-              toggleVoice();
-            }}
+            onToggle={toggleWorkspaceVoice}
             pendingDeletion={pendingDeletion}
             onConfirm={confirmVoiceDeletion}
             onCancel={() => {

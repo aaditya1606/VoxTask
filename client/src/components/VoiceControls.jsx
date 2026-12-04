@@ -11,7 +11,7 @@ export default function VoiceControls({ status, message, onToggle, pendingDeleti
   const active = status !== "idle";
 
   return (
-    <section className="voice-card" aria-labelledby="voice-title">
+    <section id="voice-assistant" className="voice-card" aria-labelledby="voice-title">
       <div className="voice-heading">
         <span className="voice-icon"><img src={microphone} width="24" height="24" alt="" /></span>
         <div>
