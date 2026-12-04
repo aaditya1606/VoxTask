@@ -5,6 +5,12 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: { '/api': 'http://127.0.0.1:3001' },
+  },
+  preview: {
+    proxy: { '/api': 'http://127.0.0.1:3001' },
+  },
   build: {
     outDir: '../dist',
     emptyOutDir: true,

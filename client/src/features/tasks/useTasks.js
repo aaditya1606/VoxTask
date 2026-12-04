@@ -4,8 +4,9 @@ import { loadTasks, saveTasks } from "./taskStorage.js";
 
 const getStorage = () => window.localStorage;
 
-export function useTasks() {
-  const [initial] = useState(() => loadTasks(getStorage));
+export function useTasks(storage) {
+  const resolveStorage = storage ? () => storage : getStorage;
+  const [initial] = useState(() => loadTasks(resolveStorage));
   const [tasks, setTasks] = useState(initial.tasks);
   const [writeError, setWriteError] = useState("");
   const latestTasks = useRef(initial.tasks);
@@ -17,7 +18,7 @@ export function useTasks() {
   function persistTasks(nextTasks) {
     if (initial.warning) return false;
     try {
-      saveTasks(getStorage, nextTasks);
+      saveTasks(resolveStorage, nextTasks);
       setWriteError("");
       return true;
     } catch {

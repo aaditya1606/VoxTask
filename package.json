@@ -8,14 +8,14 @@
     "server"
   ],
   "engines": {
-    "node": "^20.19.0 || ^22.13.0 || >=24"
+    "node": "^22.13.0 || >=24"
   },
   "scripts": {
     "dev": "npm run dev --workspace @voxtask/client --",
     "build": "npm run build --workspace @voxtask/client --",
     "lint": "npm run lint --workspace @voxtask/client --",
     "preview": "npm run preview --workspace @voxtask/client --",
-    "test": "node --test",
+    "test": "node --test tests/*.test.js",
     "dev:api": "npm run dev --workspace @voxtask/server"
   }
 }

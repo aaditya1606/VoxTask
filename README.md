@@ -79,6 +79,14 @@ npm run dev
 
 Visit the local URL shown in the terminal, usually `http://localhost:5173/`. Run the commands from the repository root. The frontend lives in `client/`, and the production output goes to root `dist/`. New Tailwind utilities use the `tw:` prefix.
 
+### Account sign-in and sync
+
+Follow the [server setup](server/README.md) to configure the client and API. Run `npm.cmd run dev:api` in one terminal and `npm.cmd run dev -- --port 5173 --strictPort` in another. Open `http://localhost:5173/` and expand **Sign in to sync** to register or sign in.
+
+An account workspace is separate from the guest workspace. To copy existing browser tasks and cards, open VoxTask at the address where you originally saved them, sign in, and select **Import browser tasks** in a new, empty cloud workspace. The browser copy stays available after signing out. Other devices read the saved cloud workspace after signing in. Select **Refresh from cloud** if it is already open.
+
+If another device saves first, VoxTask keeps your draft in the current tab. You can download it before selecting **Use cloud version**. Pending drafts survive reload in the same tab and are cleared after a successful sync.
+
 ## 🎤 Using Voice Input
 
 1. Open VoxTask in a supported browser.

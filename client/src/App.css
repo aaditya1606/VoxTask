@@ -206,6 +206,36 @@
 
 .workspace-heading > .add-button { min-width: 118px; align-self: center; }
 
+.account-panel {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid #e2dcf4;
+  border-radius: 14px;
+  background: #f8f6fc;
+}
+.account-panel summary { cursor: pointer; font-weight: 600; width: fit-content; }
+.account-panel p { margin: 6px 0; }
+.account-toolbar, .account-actions, .account-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.account-toolbar { justify-content: space-between; overflow-wrap: anywhere; }
+.account-form { align-items: end; }
+.account-form label { display: grid; gap: 4px; }
+.account-form input {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #c8bfdc;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.account-loading { margin: 48px auto; max-width: 540px; padding: 16px; }
+.account-alert { margin: 12px auto; padding: 0 16px; text-align: center; }
+
 .workspace-wordmark {
   display: flex;
   align-items: center;

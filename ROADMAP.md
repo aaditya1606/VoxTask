@@ -67,8 +67,10 @@ Theme customization remains part of the future workspace settings. Live micropho
 - [x] Verify Supabase Free eligibility and provision a new VoxTask project in Mumbai. Supabase documents two active free projects, 500 MB of database storage per project, and inactivity pausing. API hosting remains a release decision.
 - [x] Add a local Express workspace API, Zod payload validation, error handling, and environment configuration. The API test covers unauthorized requests, validation, separate accounts, and stale revisions using a simulated Supabase service.
 - [x] Apply the workspace migration in the project's SQL Editor. Verify live that anonymous reads and writes are denied, owners can read and update their workspace, another account cannot access it, and a stale revision is rejected. The database checks rolled back their fixtures.
-- [ ] Connect Supabase Auth to the frontend and add profiles. Exercise an app session against the hosted project.
-- [ ] Implement cloud sync and a recoverable legacy LocalStorage import. Verify retry behavior, duplicate handling, and migration rollback.
+- [ ] Verify a live app session against the project after email confirmation and sign-in. The app now supports email account registration and sign-in, and the Supabase callback points to the local frontend. Profile editing remains open.
+- [ ] Verify import and sync end to end against the live service. The signed-in workspace saves automatically, uses a session draft for retries and conflicts, and offers an explicit import from guest storage for a new cloud workspace.
+
+The local API proxy returned HTTP 200 for health and 401 without a user session. All 36 tests, lint, and the configured production build passed. Tests cover guest data preservation, simultaneous edits and saves, retry after a lost response, and keeping conflicting drafts isolated by account.
 
 ## Phase 4 · Advanced task management
 

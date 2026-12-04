@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { BOARD_STORAGE_KEY, loadBoardCards } from "./boardModel.js";
 
-export function useBoardCards() {
+export function useBoardCards(storage) {
   const [initial] = useState(() => {
     try {
-      return { cards: loadBoardCards(window.localStorage), protected: false };
+      return { cards: loadBoardCards(storage ?? window.localStorage), protected: false };
     } catch {
       return { cards: [], protected: true };
     }
@@ -15,7 +15,7 @@ export function useBoardCards() {
   function persistCards(nextCards) {
     if (initial.protected) return false;
     try {
-      window.localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(nextCards));
+      (storage ?? window.localStorage).setItem(BOARD_STORAGE_KEY, JSON.stringify(nextCards));
       setWriteFailed(false);
       return true;
     } catch {

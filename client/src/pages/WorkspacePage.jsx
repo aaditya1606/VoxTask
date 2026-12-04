@@ -26,11 +26,11 @@ function readTaskDetails(data, fallbackPriority) {
   return { ...details, repeat: normalizeRepeat(data.get("repeat"), details.dueDate) };
 }
 
-export default function WorkspacePage() {
+export default function WorkspacePage({ storage, accountPanel }) {
   const {
     tasks, storageWarning, getTasks, addTask, editTask, completeTask, deleteTask, restoreTask, saveTaskList,
-  } = useTasks();
-  const boardCards = useBoardCards();
+  } = useTasks(storage);
+  const boardCards = useBoardCards(storage);
   const [newTask, setNewTask] = useState("");
   const [message, setMessage] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
@@ -310,6 +310,7 @@ export default function WorkspacePage() {
             + Add task
           </button>
         </header>
+        {accountPanel}
         {isBoard && <DateStrip start={stripStart} selected={date} onSelect={selectDate} />}
         <div className="workspace-overview">
           <VoiceControls
