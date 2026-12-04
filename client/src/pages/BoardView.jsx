@@ -23,7 +23,7 @@ function CardSchedule({ card, onSave }) {
         {card.date ? `${card.date.slice(5).replace("-", "/")} ` : ""}{hourLabel || (card.date ? "" : "Schedule")}
       </summary>
       <form onSubmit={submitSchedule}>
-        <label>Date <input name="date" type="date" max="9999-12-21" defaultValue={card.date} /></label>
+        <label>Date <input name="date" type="date" max="9999-12-31" defaultValue={card.date} /></label>
         <label>
           Time
           <select name="hour" aria-label="Card time" defaultValue={card.hour}>

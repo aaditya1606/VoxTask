@@ -9,12 +9,21 @@ export const boardHours = Array.from({ length: 24 }, (_, hour) => [
   `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`,
 ]);
 
+export function boardRangeEnd(start) {
+  const end = parseLocalDate(start);
+  const day = end.getDate();
+  end.setMonth(end.getMonth() + 1);
+  if (end.getDate() !== day) end.setDate(0);
+  return end.getFullYear() > 9999 ? parseLocalDate("9999-12-31") : end;
+}
+
 export function boardDays(start) {
-  return Array.from({ length: 11 }, (_, offset) => {
-    const day = parseLocalDate(start);
-    day.setDate(day.getDate() + offset);
-    return day;
-  });
+  const end = boardRangeEnd(start);
+  const dates = [];
+  for (const day = parseLocalDate(start); day <= end; day.setDate(day.getDate() + 1)) {
+    dates.push(new Date(day));
+  }
+  return dates;
 }
 
 export function boardGroups(tasks, cards) {

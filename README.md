@@ -106,7 +106,7 @@ Clearing the browser's site data can remove locally stored tasks.
 
 Each origin has its own task list, so a different host, scheme, or port may show different data. If saved records are malformed, VoxTask keeps the original `voxtask_tasks` value and displays any valid records it can read. Export that value using your browser's storage tools before repairing it. Changes made in that session stay in memory until the saved data has been repaired and the page reloaded.
 
-Board cards use the task category for grouping. Create a card with **Add card**, use its **Add task** action to add items, and open its schedule to assign an optional date or hour. The scrollable time rail covers all 24 hours. Select **All time** to show cards at any hour on the selected date. Card schedules use their own browser storage key. Unscheduled cards remain visible while you browse.
+Board cards use the task category for grouping. Create a card with **Add card**, use its **Add task** action to add items, and open its schedule to assign an optional date or hour. The horizontal date strip runs from today through the same date next month. Pick a date outside the current range to start a new strip from that date. The scrollable time rail covers all 24 hours. Select **All time** to show cards at any hour on the selected date. Card schedules use their own browser storage key. Unscheduled cards remain visible while you browse.
 
 A task due date is independent of its card schedule. Pending tasks with a due date before today show as overdue. Existing tasks without a due date remain readable.
 

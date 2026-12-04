@@ -245,19 +245,19 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 62px;
-  justify-content: space-between;
   gap: 12px;
-  overflow-x: auto;
+  overflow: scroll hidden;
+  overscroll-behavior-x: contain;
   margin: 0 -4px 14px;
-  padding: 4px;
-  scrollbar-color: #aca0dd transparent;
+  padding: 4px 4px 8px;
+  scrollbar-color: #7963a7 #eee7fb;
   scrollbar-width: thin;
 }
 
 .date-cell {
   display: flex;
   min-width: 0;
-  min-height: 55px;
+  min-height: 64px;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;

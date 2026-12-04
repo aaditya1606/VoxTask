@@ -4,7 +4,7 @@ import { DateStrip, TimeRail } from "../components/BoardCalendar.jsx";
 import TaskForm from "../components/TaskForm.jsx";
 import TaskProgress from "../components/TaskProgress.jsx";
 import VoiceControls from "../components/VoiceControls.jsx";
-import { boardDate, boardDays, localDateKey } from "../features/board/boardModel.js";
+import { boardDate, boardRangeEnd, localDateKey } from "../features/board/boardModel.js";
 import { useBoardCards } from "../features/board/useBoardCards.js";
 import { taskDetails } from "../features/tasks/taskModel.js";
 import { useTasks } from "../features/tasks/useTasks.js";
@@ -41,7 +41,7 @@ export default function WorkspacePage() {
   function selectDate(day) {
     if (!day) return;
     setDate(day);
-    const lastDay = localDateKey(boardDays(stripStart).at(-1));
+    const lastDay = localDateKey(boardRangeEnd(stripStart));
     if (day < stripStart || day > lastDay) setStripStart(day);
   }
 
@@ -225,7 +225,7 @@ export default function WorkspacePage() {
                 <input
                   type="date"
                   aria-label="Board date"
-                  max="9999-12-21"
+                  max="9999-12-31"
                   value={date}
                   onChange={(event) => selectDate(event.target.value)}
                 />

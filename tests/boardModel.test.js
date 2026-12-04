@@ -42,10 +42,19 @@ test("the time rail covers midnight through 11 PM and saves off-hour schedules",
   assert.equal(cardIsVisible(card, "2026-12-04", "00:00"), false);
 });
 
-test("the date strip spans calendar boundaries", () => {
+test("the date strip shows one calendar month including both endpoints", () => {
   const days = boardDays("2024-02-27").map(localDateKey);
   assert.deepEqual(days.slice(0, 4), ["2024-02-27", "2024-02-28", "2024-02-29", "2024-03-01"]);
-  assert.equal(days.length, 11);
+  assert.equal(days.at(-1), "2024-03-27");
+  assert.equal(days.length, 30);
+  assert.equal(boardDays("2026-12-04").length, 32);
+  assert.equal(localDateKey(boardDays("2026-12-04").at(-1)), "2027-01-04");
+});
+
+test("month-end ranges stop at the last available day", () => {
+  assert.equal(localDateKey(boardDays("2024-01-31").at(-1)), "2024-02-29");
+  assert.equal(localDateKey(boardDays("2026-01-31").at(-1)), "2026-02-28");
+  assert.equal(localDateKey(boardDays("9999-12-07").at(-1)), "9999-12-31");
 });
 
 test("board settings reject impossible dates, unknown times, and duplicate names", () => {
