@@ -87,7 +87,7 @@ function CloudBoard({ controller, user, reload, signOut }) {
   const [message, setMessage] = useState("");
   const [view, setView] = useState(0);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const canImport = status === "synced" && controller.current().revision === 0;
+  const canImport = controller.canImportGuest();
 
   useEffect(() => {
     if (status !== "synced") {

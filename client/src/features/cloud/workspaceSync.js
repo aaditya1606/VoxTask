@@ -126,6 +126,10 @@ export function createWorkspaceSync({ remote, draftStorage, key, request, delay 
 
   if (status === "pending") queue();
 
+  function canImportGuest() {
+    return status === "synced" && current.tasks.length === 0 && current.cards.length === 0;
+  }
+
   return {
     storage: {
       getItem: (field) => JSON.stringify(current[fields.get(field)]),
@@ -137,8 +141,9 @@ export function createWorkspaceSync({ remote, draftStorage, key, request, delay 
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    canImportGuest,
     importGuest(content) {
-      if (status !== "synced" || current.revision !== 0) return false;
+      if (!canImportGuest()) return false;
       if (!content.tasks.length && !content.cards.length) return false;
       stage(content);
       return true;
