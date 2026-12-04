@@ -85,8 +85,9 @@ The local API proxy returned HTTP 200 for health and 401 without a user session.
 
 ## Phase 5 · AI and voice assistant
 
+- [x] Add typed add, complete, delete, and filter commands to the Voice Assistant. A disposable browser session verified keyboard submission, missing and ambiguous titles, delete confirmation and undo, navigation, simulated speech, and the command controls at 320px.
 - [ ] Verify a suitable free provider and model. Add a server-side provider interface and structured output validation.
-- [ ] Add typed and spoken conversation, context, clarification, and SpeechSynthesis replies.
+- [ ] Add typed and spoken conversation with context, clarification, and SpeechSynthesis replies.
 - [ ] Support voice edit and reopen, multiple actions, categorization, priority suggestions, daily plans, and task breakdowns.
 - [ ] Verify service-mediated task changes, approval behavior, deterministic fallback, and language support within the agreed scope.
 

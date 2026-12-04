@@ -91,6 +91,8 @@ If another device saves first, VoxTask keeps your draft in the current tab. You 
 
 ## Using Voice Input
 
+You can also enter commands in **Type a command** in the Voice Assistant. Press Enter or select **Run command**. Try `Add task buy milk`, `Complete buy milk`, `Show pending tasks`, or `Delete buy milk`. Both typed and spoken delete commands ask you to confirm the matching task.
+
 1. Open VoxTask in a supported browser.
 2. Click **Voice** in the sidebar or **Start listening** in the voice assistant.
 3. Allow microphone access when prompted.

@@ -12,7 +12,7 @@ import { taskDetails, taskSubtasks } from "../features/tasks/taskModel.js";
 import { normalizeRepeat } from "../features/tasks/taskRecurrence.js";
 import { useTasks } from "../features/tasks/useTasks.js";
 import { useSpeechRecognition } from "../features/voice/useSpeechRecognition.js";
-import { findMatchingTasks, getBestVoiceCommand } from "../features/voice/voiceCommands.js";
+import { detectVoiceCommand, findMatchingTasks, getBestVoiceCommand } from "../features/voice/voiceCommands.js";
 import { isLocalDateKey } from "../lib/localDate.js";
 
 const displayDate = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
@@ -131,7 +131,7 @@ export default function WorkspacePage({ storage, accountPanel }) {
     return result;
   }
 
-  function handleMatchingCommand(command, transcript, currentTasks, report) {
+  function handleMatchingCommand(command, transcript, currentTasks, report, source) {
     const matchedTitles = findMatchingTasks(command.taskTitle, currentTasks);
     const sameSeries = matchedTitles[0]?.seriesId !== undefined &&
       matchedTitles.every((task) => task.seriesId === matchedTitles[0].seriesId);
@@ -140,28 +140,32 @@ export default function WorkspacePage({ storage, accountPanel }) {
       ? pendingOccurrences
       : matchedTitles;
     if (matches.length === 0) {
-      report(`I heard “${transcript}” but couldn't find that task. Try saying its full title.`);
-      return;
+      report(source === "voice"
+        ? `I heard “${transcript}” but couldn't find that task. Try saying its full title.`
+        : `Couldn't find “${command.taskTitle}”. Try typing its full task title.`);
+      return false;
     }
     if (matches.length > 1) {
-      report(`More than one task matches "${command.taskTitle}". Please say the full, unique task title.`);
-      return;
+      const verb = source === "voice" ? "say" : "type";
+      report(`More than one task matches "${command.taskTitle}". Please ${verb} the full, unique task title.`);
+      return false;
     }
 
     const task = matches[0];
     if (command.intent === "delete_task") {
-      setPendingDeletion({ id: task.id, title: task.title });
+      setPendingDeletion({ id: task.id, title: task.title, source });
       report("");
-      return;
+      return true;
     }
 
     setActiveFilter("all");
     if (task.completed) {
       report(`"${task.title}" is already completed.`);
-      return;
+      return true;
     }
     completeTask(task.id, true);
     report(`Successfully completed: ${task.title}`);
+    return true;
   }
 
   function handleVoiceCommand(result, report) {
@@ -171,43 +175,59 @@ export default function WorkspacePage({ storage, accountPanel }) {
       report("No clear speech detected. Please try again.");
       return;
     }
+    runCommand(command, transcript, currentTasks, report, "voice");
+  }
+
+  function handleTypedCommand(text) {
+    return runCommand(detectVoiceCommand(text), text, getTasks(), setVoiceMessage, "typed");
+  }
+
+  function runCommand(command, transcript, currentTasks, report, source) {
+    const isVoice = source === "voice";
     setMessage("");
     setPendingDeletion(null);
     switch (command.intent) {
       case "add_task":
         addToList(command.taskTitle);
         report(`Task added successfully: ${command.taskTitle}`);
-        break;
+        return true;
       case "complete_task":
       case "delete_task":
-        handleMatchingCommand(command, transcript, currentTasks, report);
-        break;
+        return handleMatchingCommand(command, transcript, currentTasks, report, source);
       case "show_tasks":
         setActiveFilter(command.filter);
         report(`Showing ${command.filter} tasks.`);
-        break;
+        return true;
       case "add_task_missing_title":
-        report("Please say the task title after the add-task command.");
-        break;
+        report(isVoice ? "Please say the task title after the add-task command." : "Type a title after “Add task”.");
+        return false;
       case "complete_task_missing_title":
-        report(`I heard “${transcript}”. Try “Complete” followed by the full task title.`);
-        break;
+        report(isVoice ? `I heard “${transcript}”. Try “Complete” followed by the full task title.`
+          : "Type the full task title after “Complete”.");
+        return false;
       case "delete_task_missing_title":
-        report(`I heard “${transcript}”. Try “Delete” followed by the full task title.`);
-        break;
+        report(isVoice ? `I heard “${transcript}”. Try “Delete” followed by the full task title.`
+          : "Type the full task title after “Delete”.");
+        return false;
       default:
+        if (!isVoice) {
+          report("Try “Add task [title]”, “Complete [title]”, “Delete [title]”, or “Show pending tasks”.");
+          return false;
+        }
         if (!formCategory) openTaskForm();
         setNewTask(transcript);
         report(`I heard “${transcript}”. You can use it as a task title or try “Complete [title]” or “Delete [title]”.`);
+        return false;
     }
   }
 
-  function confirmVoiceDeletion() {
+  function confirmCommandDeletion() {
     if (!pendingDeletion) return;
     const target = getTasks().find((task) => task.id === pendingDeletion.id);
     if (!target || target.title !== pendingDeletion.title) {
       setPendingDeletion(null);
-      setVoiceMessage("That task changed. Please say the delete command again.");
+      const verb = pendingDeletion.source === "voice" ? "say" : "type";
+      setVoiceMessage(`That task changed. Please ${verb} the delete command again.`);
       return;
     }
     removeFromList(target.id);
@@ -317,11 +337,12 @@ export default function WorkspacePage({ storage, accountPanel }) {
             status={status}
             message={voiceMessage}
             onToggle={toggleWorkspaceVoice}
+            onCommand={handleTypedCommand}
             pendingDeletion={pendingDeletion}
-            onConfirm={confirmVoiceDeletion}
+            onConfirm={confirmCommandDeletion}
             onCancel={() => {
               setPendingDeletion(null);
-              setVoiceMessage("Voice deletion canceled.");
+              setVoiceMessage(pendingDeletion.source === "voice" ? "Voice deletion canceled." : "Deletion canceled.");
             }}
           />
           <TaskProgress tasks={tasks} />
