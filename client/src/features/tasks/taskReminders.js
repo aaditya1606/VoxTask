@@ -1,5 +1,15 @@
 import { localDateKey } from "../../lib/localDate.js";
 
+const day = 24 * 60 * 60 * 1000;
+export const reminderRepeatOptions = [
+  ["daily", "Every 24 hours", day],
+  ["weekly", "Every 7 days", 7 * day],
+];
+
+export function normalizeReminderRepeat(value) {
+  return reminderRepeatOptions.some(([repeat]) => repeat === value) ? value : undefined;
+}
+
 export function isReminderInstant(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return false;
   const instant = new Date(value);
@@ -34,4 +44,13 @@ export function taskReminderSchedule(tasks, now) {
     else if (next === null || time < next) next = time;
   }
   return { due: due.sort((a, b) => a.reminderAt.localeCompare(b.reminderAt)), next };
+}
+
+export function nextReminderAfter(reminderAt, repeat, now) {
+  const interval = reminderRepeatOptions.find(([value]) => value === repeat)?.[2];
+  if (!interval || !isReminderInstant(reminderAt)) return undefined;
+  const start = Date.parse(reminderAt);
+  const steps = Math.max(0, Math.floor((now - start) / interval) + 1);
+  const next = new Date(start + steps * interval).toISOString();
+  return isReminderInstant(next) ? next : undefined;
 }

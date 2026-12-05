@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createTask, setTaskCompletion } from "../client/src/features/tasks/taskModel.js";
-import { isReminderInstant, parseReminderInput, reminderInputValue, taskReminderSchedule } from "../client/src/features/tasks/taskReminders.js";
+import { isReminderInstant, nextReminderAfter, parseReminderInput, reminderInputValue, taskReminderSchedule } from "../client/src/features/tasks/taskReminders.js";
 import { workspaceWrite } from "../server/workspaceSchema.js";
 
 test("round trips minute precision in local time and rejects malformed reminders", () => {
@@ -37,4 +37,18 @@ test("finds due reminders and the next wake-up time while accepting legacy cloud
   assert.equal(workspaceWrite.safeParse({
     revision: 0, tasks: [{ ...legacy, reminderAt: "not a time" }], cards: [],
   }).success, false);
+});
+
+test("repeating reminders advance from the original schedule past missed intervals", () => {
+  const start = "2028-02-29T09:30:00.000Z";
+  assert.equal(nextReminderAfter(start, "daily", Date.parse(start)), "2028-03-01T09:30:00.000Z");
+  assert.equal(nextReminderAfter(start, "daily", Date.parse("2028-03-03T09:30:00.000Z")), "2028-03-04T09:30:00.000Z");
+  assert.equal(nextReminderAfter(start, "weekly", Date.parse("2028-03-01T12:00:00.000Z")), "2028-03-07T09:30:00.000Z");
+  assert.equal(nextReminderAfter(start, "", Date.parse(start)), undefined);
+  const repeat = createTask("Review notes", "Study", { dueDate: "2028-02-29", repeat: "weekly", reminderAt: start, reminderRepeat: "weekly" });
+  assert.equal(repeat.reminderRepeat, "weekly");
+  const [next] = setTaskCompletion([repeat], repeat.id, true);
+  assert.equal(next.reminderRepeat, undefined);
+  assert.equal(workspaceWrite.safeParse({ revision: 0, tasks: [repeat], cards: [] }).success, true);
+  assert.equal(workspaceWrite.safeParse({ revision: 0, tasks: [{ ...repeat, reminderAt: undefined }], cards: [] }).success, false);
 });

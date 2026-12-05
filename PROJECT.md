@@ -28,7 +28,7 @@ The workspace page owns filter, edit, and confirmation state. Task and voice com
 | --- | --- |
 | Task management | Search, priority edits, optional due dates, card renaming, task moves, subtasks, daily/weekly/monthly recurrence, and undo for the latest task deletion are implemented locally. My Tasks can combine status, priority, and due date filters. |
 | AI assistant | Typed and spoken commands can add, complete, reopen, rename, delete, and filter tasks individually or as a sequence. Voice and text conversation with context, spoken replies, and planning are future work. |
-| Calendar and reminders | Agenda has a monthly calendar, daily deadlines and scheduled cards, overdue work, and upcoming tasks. One-time reminders appear while the workspace is open. Recurring reminders and push notifications are planned. |
+| Calendar and reminders | Agenda has a monthly calendar, daily deadlines and scheduled cards, overdue work, and upcoming tasks. One-time and repeating reminders appear while the workspace is open. Push notifications are planned. |
 | Analytics | Daily, weekly, and monthly reports, completion rates, streaks, activity heatmaps, category distribution, and AI-generated insights. |
 | Focus | Pomodoro, tracked focus sessions, daily goals, and quick notes. |
 | Personal workspace | Registration, login, display name editing, cloud sync, and isolated user data are implemented. Workspace settings and theme customization are planned. |

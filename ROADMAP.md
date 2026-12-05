@@ -104,7 +104,8 @@ The local API proxy returned HTTP 200 for health and 401 without a user session.
 ## Phase 6 · Productivity
 
 - [x] Add one-time reminders for pending tasks while the workspace is open. Browser checks covered the real timer, adding and rescheduling, dismissal with an open editor, and reload. Tests verify reminder timestamps and recurring task compatibility.
-- [ ] Add recurring reminders and push notifications, subject to free scheduling limits.
+- [x] Add repeating in-app reminders at 24-hour and seven-day intervals. Verify that missed intervals skip forward, one-time reminders clear on dismissal, and the next reminder survives reload.
+- [ ] Add push notifications, subject to free scheduling limits.
 - [ ] Build daily, weekly, and monthly analytics, completion rates, streaks, heatmaps, category reports, and AI insights.
 - [ ] Add Pomodoro, focus session history, daily goals, quick notes, and relevant account settings.
 

@@ -147,7 +147,7 @@ In **My Tasks**, filter by priority or due date alongside search and status. **O
 - Choose **Repeat** and a due date when adding or editing a task. Completing a repeating task creates its next scheduled occurrence and resets its checklist.
 - Use **Undo** after deleting a task to restore the most recent task deleted in the current tab.
 - Open **Agenda** to browse the monthly calendar, see scheduled cards and tasks due on the selected date, and review overdue and upcoming tasks.
-- Set **Reminder** when adding or editing a task. VoxTask shows due reminders for pending tasks while the workspace is open. Select **Dismiss** to clear a reminder, or edit the task to reschedule it.
+- Set **Reminder** when adding or editing a task. Leave **Reminder repeat** on **Once**, or choose **Every 24 hours** or **Every 7 days**. VoxTask shows due reminders for pending tasks while the workspace is open. Dismissing a repeating reminder advances it to the next future time on the same schedule, even if intervals were missed. Edit the task to reschedule or clear the reminder. Reminders belong to the task they were set on.
 
 ## Production Build
 

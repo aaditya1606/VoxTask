@@ -1,17 +1,20 @@
 import { useState } from "react";
 import { taskPriorities } from "../features/tasks/taskModel.js";
 import { repeatOptions } from "../features/tasks/taskRecurrence.js";
-import { reminderInputValue } from "../features/tasks/taskReminders.js";
+import { normalizeReminderRepeat, reminderInputValue, reminderRepeatOptions } from "../features/tasks/taskReminders.js";
 import { daysUntilLocalDate, isLocalDateKey } from "../lib/localDate.js";
 import EditorSuggestion from "./EditorSuggestion.jsx";
 
 export default function TaskDetailsFields({
-  priority = "Medium", dueDate, reminderAt, category, cardNames, repeat, taskTitle, taskAssistant,
+  priority = "Medium", dueDate, reminderAt, reminderRepeat, category, cardNames, repeat, taskTitle, taskAssistant,
 }) {
   const [priorityValue, setPriorityValue] = useState(priority);
   const [cardValue, setCardValue] = useState(category);
   const [dueDateValue, setDueDateValue] = useState(() => isLocalDateKey(dueDate) ? dueDate : "");
   const [reminderDraft, setReminderDraft] = useState(null);
+  const [reminderRepeatDraft, setReminderRepeatDraft] = useState(null);
+  const reminderValue = reminderDraft ?? reminderInputValue(reminderAt);
+  const reminderRepeatValue = reminderRepeatDraft ?? normalizeReminderRepeat(reminderRepeat) ?? "";
   const selectedCard = cardNames?.includes(cardValue) ? cardValue : category;
   const namedCards = cardNames?.filter((name) => name.trim()) ?? [];
   const [repeatValue, setRepeatValue] = useState(
@@ -56,8 +59,16 @@ export default function TaskDetailsFields({
       <label className="task-card-field">
         Reminder
         <input name="reminderAt" type="datetime-local" aria-label="Reminder" max="9999-12-31T23:59"
-          value={reminderDraft ?? reminderInputValue(reminderAt)}
+          value={reminderValue}
           onChange={(event) => setReminderDraft(event.target.value)} />
+      </label>
+      <label className="task-card-field">
+        Reminder repeat
+        <select name="reminderRepeat" value={reminderRepeatValue} disabled={!reminderValue}
+          onChange={(event) => setReminderRepeatDraft(event.target.value)}>
+          <option value="">Once</option>
+          {reminderRepeatOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
       </label>
       {taskAssistant?.categorize && namedCards.length > 0 && <EditorSuggestion
         key={JSON.stringify(["card", taskTitle, namedCards])}

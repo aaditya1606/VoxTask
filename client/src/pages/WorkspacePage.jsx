@@ -11,7 +11,7 @@ import {
 import { useBoardCards } from "../features/board/useBoardCards.js";
 import { taskDetails, taskSubtasks } from "../features/tasks/taskModel.js";
 import { normalizeRepeat } from "../features/tasks/taskRecurrence.js";
-import { parseReminderInput } from "../features/tasks/taskReminders.js";
+import { nextReminderAfter, normalizeReminderRepeat, parseReminderInput } from "../features/tasks/taskReminders.js";
 import { useTasks } from "../features/tasks/useTasks.js";
 import { useSpeechRecognition } from "../features/voice/useSpeechRecognition.js";
 import { planCommandSequence } from "../features/voice/commandSequence.js";
@@ -28,7 +28,12 @@ function readTaskDetails(data, fallbackPriority, previousReminder) {
   const details = taskDetails(data.get("priority"), data.get("dueDate"), fallbackPriority);
   const reminder = parseReminderInput(data.get("reminderAt"), previousReminder);
   if (reminder === null) return null;
-  return { ...details, repeat: normalizeRepeat(data.get("repeat"), details.dueDate), reminderAt: reminder || undefined };
+  return {
+    ...details,
+    repeat: normalizeRepeat(data.get("repeat"), details.dueDate),
+    reminderAt: reminder || undefined,
+    reminderRepeat: reminder ? normalizeReminderRepeat(data.get("reminderRepeat")) : undefined,
+  };
 }
 
 const invalidReminderMessage = "Choose a valid reminder date and time in your local time zone.";
@@ -340,8 +345,18 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
     const currentTasks = getTasks();
     const target = currentTasks.find((task) => task.id === id && task.reminderAt === reminderAt);
     if (!target) return;
-    const saved = saveTaskList(currentTasks.map((task) => task === target ? { ...task, reminderAt: undefined } : task));
-    setTaskMoveMessage(saved ? "Reminder dismissed." : "Couldn’t dismiss the reminder. Try again.");
+    const now = Date.now();
+    if (Date.parse(reminderAt) > now) return;
+    const next = nextReminderAfter(reminderAt, target.reminderRepeat, now);
+    const saved = saveTaskList(currentTasks.map((task) => task === target
+      ? { ...task, reminderAt: next, reminderRepeat: next ? target.reminderRepeat : undefined }
+      : task,
+    ));
+    if (!saved) {
+      setTaskMoveMessage("Couldn’t dismiss the reminder. Try again.");
+      return;
+    }
+    setTaskMoveMessage(next ? "Reminder dismissed. The next reminder is scheduled." : "Reminder dismissed.");
   }
 
   function toggleWorkspaceVoice() {

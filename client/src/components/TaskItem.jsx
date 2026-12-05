@@ -5,7 +5,7 @@ import { isLocalDateKey, parseLocalDate } from "../lib/localDate.js";
 import TaskDetailsFields from "./TaskDetailsFields.jsx";
 import TaskSubtasks from "./TaskSubtasks.jsx";
 import { repeatOptions } from "../features/tasks/taskRecurrence.js";
-import { isReminderInstant } from "../features/tasks/taskReminders.js";
+import { isReminderInstant, reminderRepeatOptions } from "../features/tasks/taskReminders.js";
 
 const dueDateLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 const reminderLabel = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -18,6 +18,7 @@ export default function TaskItem({
   const dueDate = isLocalDateKey(task.dueDate) ? task.dueDate : "";
   const overdue = isTaskOverdue(task);
   const repeatLabel = repeatOptions.find(([value]) => value === task.repeat)?.[1];
+  const reminderRepeat = reminderRepeatOptions.find(([value]) => value === task.reminderRepeat)?.[1];
   const actions = (
     <>
       <button type="button" className="edit-button" onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`}>
@@ -54,7 +55,7 @@ export default function TaskItem({
               required
             />
             <TaskDetailsFields priority={task.priority} dueDate={dueDate} reminderAt={task.reminderAt} category={task.category} cardNames={cardNames}
-              repeat={task.repeat} taskTitle={editingTask.title} taskAssistant={taskAssistant} />
+              repeat={task.repeat} reminderRepeat={task.reminderRepeat} taskTitle={editingTask.title} taskAssistant={taskAssistant} />
             <button type="submit" className="save-edit-button">Save</button>
             <button type="button" className="cancel-edit-button" onClick={onCancel}>Cancel</button>
           </form>
@@ -69,7 +70,10 @@ export default function TaskItem({
             )}
             {repeatLabel && <span className="task-repeat">Repeats {repeatLabel.toLowerCase()}</span>}
             {!task.completed && isReminderInstant(task.reminderAt) && (
-              <time className="task-due" dateTime={task.reminderAt}>Reminder · {reminderLabel.format(new Date(task.reminderAt))}</time>
+              <span className="task-due">
+                <time dateTime={task.reminderAt}>Reminder · {reminderLabel.format(new Date(task.reminderAt))}</time>
+                {reminderRepeat && ` · ${reminderRepeat}`}
+              </span>
             )}
             <TaskSubtasks task={task} onUpdate={onSubtasksChange} assistant={taskAssistant} />
           </>
