@@ -149,6 +149,7 @@ In **My Tasks**, filter by priority or due date alongside search and status. **O
 - Open **Agenda** to browse the monthly calendar, see scheduled cards and tasks due on the selected date, and review overdue and upcoming tasks.
 - Set **Reminder** when adding or editing a task. Leave **Reminder repeat** on **Once**, or choose **Every 24 hours** or **Every 7 days**. VoxTask shows due reminders for pending tasks while the workspace is open. Dismissing a repeating reminder advances it to the next future time on the same schedule, even if intervals were missed. Edit the task to reschedule or clear the reminder. Reminders belong to the task they were set on.
 - A configured cloud workspace offers **Enable browser notifications** in the account panel for alerts while the workspace is closed. Alerts omit task titles. [Background reminder setup](server/README.md#optional-background-reminder-notifications)
+- Open **Analytics** for completions today, this week, or this month, a daily heatmap, the current streak, and category progress. The report uses tasks still in the workspace. Older completed tasks without a completion date count toward the workspace rate and category totals. Reopening a task removes its recorded completion.
 
 ## Production Build
 

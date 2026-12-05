@@ -64,6 +64,7 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
   } = useSpeechRecognition(handleSpeechResult);
   const isBoard = Boolean(useMatch({ path: "/", end: true }));
   const isAgenda = Boolean(useMatch("/agenda"));
+  const isAnalytics = Boolean(useMatch("/analytics"));
   const showCalendar = isBoard || isAgenda;
   const cardNames = [...new Set([
     "General", ...boardCards.cards.map((card) => card.name), ...tasks.map((task) => task.category),
@@ -398,6 +399,7 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
           <NavLink to="/" end>Board</NavLink>
           <NavLink to="/tasks">Tasks</NavLink>
           <NavLink to="/agenda">Agenda</NavLink>
+          <NavLink to="/analytics">Analytics</NavLink>
           <button
             type="button"
             aria-controls="voice-assistant"
@@ -418,7 +420,7 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
         <header className="workspace-heading">
           <div>
             <div className="workspace-wordmark"><BrandMark /><span>VoxTask</span></div>
-            <h1>{isBoard ? "My tasks" : isAgenda ? "Agenda" : "All tasks"}</h1>
+            <h1>{isBoard ? "My tasks" : isAgenda ? "Agenda" : isAnalytics ? "Analytics" : "All tasks"}</h1>
             {showCalendar && (
               <label className="workspace-date">
                 <span aria-hidden="true">{displayDate.format(boardDate(date))}</span>
@@ -437,6 +439,7 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
           </button>
         </header>
         {accountPanel}
+        {isAnalytics && <Outlet context={{ tasks }} />}
         {isBoard && <DateStrip start={stripStart} selected={date} onSelect={selectDate} />}
         <div className="workspace-overview">
           <VoiceControls
@@ -487,7 +490,7 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
             }}
           />
         )}
-        <section className="task-search" role="search" aria-label="Task search">
+        {!isAnalytics && <section className="task-search" role="search" aria-label="Task search">
           <label htmlFor="task-search">Search tasks</label>
           <input
             id="task-search"
@@ -502,7 +505,7 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
               document.getElementById("task-search")?.focus();
             }}>Clear search</button>
           )}
-        </section>
+        </section>}
         {taskMoveMessage && <p className="board-message" role="status">{taskMoveMessage}</p>}
         {deletedTask && (
           <div className="task-undo">
@@ -516,7 +519,7 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
             Clear {activeFilter} filter
           </button>
         )}
-        <Outlet context={{
+        {!isAnalytics && <Outlet context={{
           agendaAssistant,
           tasks, date, hour, boardCards, taskListProps, searchQuery, setActiveFilter, taskSort, setTaskSort,
           taskFilters, setTaskFilters, openTaskForm, deleteBoardCard, renameCard, selectDate,
@@ -524,7 +527,7 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
             selectDate(day);
             setHour(time);
           },
-        }} />
+        }} />}
       </main>
     </div>
   );

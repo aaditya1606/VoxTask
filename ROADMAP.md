@@ -107,7 +107,8 @@ The local API proxy returned HTTP 200 for health and 401 without a user session.
 - [x] Add repeating in-app reminders at 24-hour and seven-day intervals. Verify that missed intervals skip forward, one-time reminders clear on dismissal, and the next reminder survives reload.
 - [x] Implement per-browser opt-in, generic Web Push alerts, a delivery migration, and a Supabase Cron job. Verified database scoping, due claims, duplicate prevention, retries and opt-out with disposable data, plus account controls in a browser with simulated push permission and subscription.
 - [ ] Configure the hosted scheduler and verify live Web Push delivery with the tab closed.
-- [ ] Build daily, weekly, and monthly analytics, completion rates, streaks, heatmaps, category reports, and AI insights.
+- [x] Build daily, weekly, and monthly analytics with workspace completion rates, current streaks, an activity heatmap, and category reports. Verified manual and typed completions, reopening, undo, reload, legacy totals, and the 320px layout. All 60 tests, lint, and build passed.
+- [ ] Add AI-generated analytics insights.
 - [ ] Add Pomodoro, focus session history, daily goals, quick notes, and relevant account settings.
 
 ## Phase 7 · Testing and deployment

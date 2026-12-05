@@ -69,13 +69,16 @@ export function createSubtask(title) {
   return { id: createId(), title: title.trim(), completed: false };
 }
 
-export function setTaskCompletion(tasks, id, completed) {
+export function setTaskCompletion(tasks, id, completed, today = localDateKey(new Date())) {
   const task = tasks.find((item) => item.id === id);
   if (!task || task.completed === completed) return tasks;
+  const updated = { ...task, completed };
+  if (completed) updated.completedOn = today;
+  else delete updated.completedOn;
   const dueDate = completed && !task.generatedNext
     ? nextRepeatDate(task.dueDate, task.repeat, task.repeatDay)
     : "";
-  if (!dueDate) return tasks.map((item) => item.id === id ? { ...item, completed } : item);
+  if (!dueDate) return tasks.map((item) => item.id === id ? updated : item);
 
   const seriesId = task.seriesId ?? task.id;
   const next = {
@@ -87,7 +90,7 @@ export function setTaskCompletion(tasks, id, completed) {
   const subtasks = taskSubtasks(task);
   if (subtasks.length) next.subtasks = subtasks.map(({ title }) => createSubtask(title));
   return [next, ...tasks.map((item) =>
-    item.id === id ? { ...item, completed: true, seriesId, generatedNext: true } : item,
+    item.id === id ? { ...updated, seriesId, generatedNext: true } : item,
   )];
 }
 

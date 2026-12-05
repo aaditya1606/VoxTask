@@ -11,6 +11,7 @@ const task = z.looseObject({
   category: z.string(),
   priority: z.string(),
   completed: z.boolean(),
+  completedOn: z.string().refine(isLocalDateKey).optional(),
   dueDate: date.optional(),
   reminderAt: z.string().refine(isReminderInstant).optional(),
   reminderRepeat: z.enum(reminderRepeatOptions.map(([value]) => value)).optional(),

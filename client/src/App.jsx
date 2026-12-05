@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import AgendaView from "./pages/AgendaView.jsx";
+import AnalyticsView from "./pages/AnalyticsView.jsx";
 import BoardView from "./pages/BoardView.jsx";
 import TasksView from "./pages/TasksView.jsx";
 import WorkspacePage from "./pages/WorkspacePage.jsx";
@@ -24,6 +25,7 @@ export default function App() {
           <Route index element={<BoardView />} />
           <Route path="tasks" element={<TasksView />} />
           <Route path="agenda" element={<AgendaView />} />
+          <Route path="analytics" element={<AnalyticsView />} />
         </Route>
       </Routes>
     </BrowserRouter>

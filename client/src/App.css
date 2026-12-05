@@ -787,6 +787,53 @@
 .agenda-schedules h3 { margin: 0; color: var(--ink); font-size: 14px; }
 .agenda-schedules ul { padding-left: 18px; }
 
+.analytics-layout { display: grid; gap: 12px; margin-bottom: 12px; }
+.analytics-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.analytics-periods { display: flex; flex-wrap: wrap; gap: 4px; }
+.analytics-periods button[aria-pressed="true"] { color: white; background: var(--violet); }
+.analytics-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.analytics-metrics div { padding: 10px 12px; border-radius: 12px; background: var(--violet-soft); }
+.analytics-metrics dt, .analytics-note { color: var(--muted); font-size: 13px; }
+.analytics-metrics dd { margin: 4px 0 0; font-size: 22px; font-weight: 700; }
+.analytics-heatmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 5px;
+  max-width: 630px;
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+.analytics-heatmap li {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  border-radius: 7px;
+  padding: 5px 2px;
+  background: #eeebf8;
+  font-size: 12px;
+}
+.analytics-heatmap li[data-level="1"] { background: #dcd2ff; }
+.analytics-heatmap li[data-level="2"] { background: #c3b1fa; }
+.analytics-heatmap li[data-level="3"] { color: white; background: #6746bf; }
+.analytics-heatmap li[data-level="4"] { color: white; background: #4a318d; }
+.analytics-heatmap span { font-size: 14px; font-weight: 650; }
+.analytics-categories table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.analytics-categories :is(th, td) { padding: 8px; border-bottom: 1px solid var(--line); text-align: start; }
+.analytics-categories th[scope="row"] { overflow-wrap: anywhere; }
+.analytics-categories td { white-space: nowrap; }
+
 @media (max-width: 1050px) {
   .board-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .board-column { display: contents; }
@@ -838,4 +885,12 @@
   .all-tasks-panel .task-actions button { padding-inline: 5px; }
   .workspace-monogram { display: none; }
   .agenda-panel .task-actions button { padding-inline: 4px; }
+}
+
+@media (max-width: 400px) {
+  .workspace-navigation { padding-inline: 8px; }
+  .workspace-brand { flex: none; inline-size: 28px; }
+  .workspace-navigation nav { min-width: 0; gap: 2px; flex-wrap: wrap; }
+  .workspace-navigation nav :is(a, button) { width: auto; min-width: 0; padding-inline: 7px; }
+  .analytics-metrics { grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); }
 }
