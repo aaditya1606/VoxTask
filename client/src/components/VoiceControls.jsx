@@ -1,5 +1,6 @@
 import { useState } from "react";
 import microphone from "../assets/voice-microphone.svg?no-inline";
+import AssistantChat from "./AssistantChat.jsx";
 
 const buttonLabels = {
   idle: "Start listening",
@@ -11,6 +12,7 @@ const buttonLabels = {
 export default function VoiceControls({
   status, message, onToggle, onCommand, pendingDeletion, onConfirm, onCancel,
   pendingSequence, onConfirmSequence, onCancelSequence,
+  chatAssistant,
 }) {
   const active = status !== "idle";
   const [commandText, setCommandText] = useState("");
@@ -85,6 +87,12 @@ export default function VoiceControls({
             <button type="button" className="secondary-button" onClick={onCancelSequence}>Cancel sequence</button>
           </div>
         </div>
+      )}
+      {chatAssistant?.ask && <AssistantChat ask={chatAssistant.ask} />}
+      {chatAssistant?.signIn && (
+        <button type="button" className="secondary-button assistant-chat" onClick={chatAssistant.signIn}>
+          Sign in to ask AI
+        </button>
       )}
     </section>
   );

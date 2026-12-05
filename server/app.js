@@ -1,13 +1,15 @@
 import express from "express";
+import { chatInput } from "./assistantChat.js";
 import { suggestionInput } from "./subtaskSuggestions.js";
 import { workspaceWrite } from "./workspaceSchema.js";
 
-export function createApp(repository, { suggestSubtasks } = {}) {
+export function createApp(repository, { suggestSubtasks, replyToQuestion } = {}) {
   const app = express();
   app.disable("x-powered-by");
   app.get("/api/health", (_request, response) => response.json({
     status: "ok",
     assistantEnabled: Boolean(suggestSubtasks),
+    chatEnabled: Boolean(replyToQuestion),
   }));
 
   async function requireSession(request, response, next) {
@@ -37,32 +39,53 @@ export function createApp(repository, { suggestSubtasks } = {}) {
   });
   app.use("/api/workspace", workspace);
 
-  const suggestionRequests = new Set();
-  app.post("/api/assistant/subtasks", requireSession, express.json({ limit: "4kb" }), async (request, response) => {
-    if (!suggestSubtasks) return response.status(503).json({ error: "AI suggestions are not configured." });
-    const parsed = suggestionInput.safeParse(request.body);
-    if (!parsed.success) return response.status(400).json({ error: "Use a task title of up to 300 characters." });
-    const [, userId] = response.locals.auth;
-    if (suggestionRequests.has(userId)) {
-      return response.status(429).json({ error: "Please wait a few seconds before requesting more suggestions." });
-    }
-    suggestionRequests.add(userId);
-    try {
-      const result = await suggestSubtasks(parsed.data.title);
-      if (result.rateLimited) {
-        return response.status(429).json({ error: "The AI suggestion limit was reached. Try again later." });
+  function assistantRoute(path, { schema, invoke, invalid, unavailable, limited, limit, cooldown }) {
+    const activeUsers = new Set();
+    app.post(path, requireSession, express.json({ limit }), async (request, response) => {
+      if (!invoke) return response.status(503).json({ error: unavailable });
+      const parsed = schema.safeParse(request.body);
+      if (!parsed.success) return response.status(400).json({ error: invalid });
+      const [, userId] = response.locals.auth;
+      if (activeUsers.has(userId)) {
+        return response.status(429).json({ error: "Please wait a few seconds before trying again." });
       }
-      return response.json(result);
-    } catch {
-      return response.status(502).json({ error: "Couldn’t suggest subtasks right now. Try again or add them manually." });
-    } finally {
-      setTimeout(() => suggestionRequests.delete(userId), 5_000).unref();
-    }
+      activeUsers.add(userId);
+      try {
+        const result = await invoke(parsed.data);
+        if (result.rateLimited) return response.status(429).json({ error: limited });
+        return response.json(result);
+      } catch {
+        return response.status(502).json({ error: unavailable });
+      } finally {
+        setTimeout(() => activeUsers.delete(userId), cooldown).unref();
+      }
+    });
+  }
+
+  assistantRoute("/api/assistant/subtasks", {
+    schema: suggestionInput,
+    invoke: suggestSubtasks && (({ title }) => suggestSubtasks(title)),
+    invalid: "Use a task title of up to 300 characters.",
+    unavailable: "Couldn’t suggest subtasks right now. Try again or add them manually.",
+    limited: "The AI suggestion limit was reached. Try again later.",
+    limit: "4kb",
+    cooldown: 5_000,
+  });
+  assistantRoute("/api/assistant/chat", {
+    schema: chatInput,
+    invoke: replyToQuestion,
+    invalid: "Use a question of up to 600 characters and up to three previous replies.",
+    unavailable: "Couldn’t get an AI reply right now. Try again.",
+    limited: "The AI reply limit was reached. Try again later.",
+    limit: "32kb",
+    cooldown: 1_000,
   });
 
   app.use((error, request, response, _next) => {
     if (error.type === "entity.too.large") {
-      const message = request.path === "/api/assistant/subtasks"
+      const message = request.path === "/api/assistant/chat"
+        ? "The AI conversation is too large. Clear the conversation and try again."
+        : request.path === "/api/assistant/subtasks"
         ? "The suggestion request is too large. Use a task title of up to 300 characters."
         : "This workspace exceeds the 5 MB limit.";
       return response.status(413).json({ error: message });

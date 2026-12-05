@@ -3,7 +3,7 @@ import WorkspacePage from "../../pages/WorkspacePage.jsx";
 import { authClient, authProject } from "./authClient.js";
 import { displayNameFor } from "./profile.js";
 import ProfileEditor from "./ProfileEditor.jsx";
-import { getAssistantAvailability, requestSubtaskSuggestions } from "./assistantApi.js";
+import { getAssistantAvailability, requestAssistantReply, requestSubtaskSuggestions } from "./assistantApi.js";
 import { createWorkspaceSync, readGuestWorkspace, requestWorkspace } from "./workspaceSync.js";
 
 function SignInPanel({ panelRef }) {
@@ -85,7 +85,7 @@ function exportDraft(snapshot) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function CloudBoard({ controller, user, reload, signOut, assistantEnabled }) {
+function CloudBoard({ controller, user, reload, signOut, assistantFeatures }) {
   const status = useSyncExternalStore(controller.subscribe, controller.getStatus);
   const [message, setMessage] = useState("");
   const [view, setView] = useState(0);
@@ -154,13 +154,16 @@ function CloudBoard({ controller, user, reload, signOut, assistantEnabled }) {
     key={view}
     storage={controller.storage}
     accountPanel={panel}
-    subtaskAssistant={assistantEnabled
+    subtaskAssistant={assistantFeatures.subtasks
       ? { suggest: (title, signal) => requestSubtaskSuggestions(user.id, title, signal) }
+      : undefined}
+    chatAssistant={assistantFeatures.chat
+      ? { ask: (question, history, signal) => requestAssistantReply(user.id, question, history, signal) }
       : undefined}
   />;
 }
 
-function CloudWorkspace({ user, signOut, assistantEnabled }) {
+function CloudWorkspace({ user, signOut, assistantFeatures }) {
   const [load, setLoad] = useState({ id: 0, discard: false });
   const [result, setResult] = useState(null);
   const userId = user.id;
@@ -201,7 +204,7 @@ function CloudWorkspace({ user, signOut, assistantEnabled }) {
       user={user}
       reload={reload}
       signOut={signOut}
-      assistantEnabled={assistantEnabled}
+      assistantFeatures={assistantFeatures}
     />;
   }
 
@@ -221,7 +224,7 @@ function CloudWorkspace({ user, signOut, assistantEnabled }) {
 export default function AccountWorkspace() {
   const [session, setSession] = useState(undefined);
   const [message, setMessage] = useState("");
-  const [assistantEnabled, setAssistantEnabled] = useState(false);
+  const [assistantFeatures, setAssistantFeatures] = useState({});
   const signInPanel = useRef(null);
   const accountId = session?.user.id;
 
@@ -233,9 +236,9 @@ export default function AccountWorkspace() {
   useEffect(() => {
     const abort = new AbortController();
     getAssistantAvailability(abort.signal).then((available) => {
-      if (!abort.signal.aborted) setAssistantEnabled(available);
+      if (!abort.signal.aborted) setAssistantFeatures(available);
     }).catch(() => {
-      if (!abort.signal.aborted) setAssistantEnabled(false);
+      if (!abort.signal.aborted) setAssistantFeatures({});
     });
     return () => abort.abort();
   }, [accountId]);
@@ -256,7 +259,8 @@ export default function AccountWorkspace() {
   if (session === undefined) return <main className="account-loading"><p role="status">Opening VoxTask…</p></main>;
   if (!session) return <WorkspacePage
     accountPanel={<SignInPanel panelRef={signInPanel} />}
-    subtaskAssistant={assistantEnabled ? { signIn: openSignIn } : undefined}
+    subtaskAssistant={assistantFeatures.subtasks ? { signIn: openSignIn } : undefined}
+    chatAssistant={assistantFeatures.chat ? { signIn: openSignIn } : undefined}
   />;
   return (
     <>
@@ -265,7 +269,7 @@ export default function AccountWorkspace() {
         key={session.user.id}
         user={session.user}
         signOut={signOut}
-        assistantEnabled={assistantEnabled}
+        assistantFeatures={assistantFeatures}
       />
     </>
   );

@@ -48,7 +48,7 @@ test("assistant suggestions validate requests and provider output without writin
     });
   }
 
-  assert.deepEqual(await (await fetch(`${base}/api/health`)).json(), { status: "ok", assistantEnabled: true });
+  assert.deepEqual(await (await fetch(`${base}/api/health`)).json(), { status: "ok", assistantEnabled: true, chatEnabled: false });
   assert.equal((await suggest(null, { title: "Study" })).status, 401);
   assert.equal((await suggest("user-1", { title: "Study", category: "Private" })).status, 400);
   assert.equal((await suggest("user-1", { title: "x".repeat(301) })).status, 400);

@@ -407,6 +407,13 @@
 .input-message { color: #a5322f; }
 .voice-confirmation { margin-top: 8px; }
 .voice-sequence-steps { margin: 6px 0 10px; padding-inline-start: 24px; font-size: 13px; overflow-wrap: anywhere; }
+.assistant-chat { margin-top: 14px; }
+.assistant-chat summary { cursor: pointer; width: fit-content; color: var(--violet); font-weight: 600; }
+.assistant-chat > p { margin: 6px 0; font-size: 13px; }
+.assistant-chat-turns { list-style: none; margin: 10px 0; padding: 0; }
+.assistant-chat-turns li { padding: 8px 10px; margin-bottom: 6px; border-radius: 10px; background: var(--violet-soft); }
+.assistant-chat-turns p { margin: 4px 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-chat-actions { margin-top: 8px; }
 
 .task-progress { color: var(--progress-ink); }
 .task-progress h2 { font-size: 20px; }

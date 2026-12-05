@@ -19,3 +19,5 @@ The first read returns revision `0` with empty tasks and cards. To save, send th
 Create a [Groq API key](https://console.groq.com/keys) in a Free plan organization. Set `GROQ_API_KEY` in `server/.env`, then restart the API process. Keep the key in the server environment. The signed-in workspace shows the suggestion control when the API has a key configured.
 
 `POST /api/assistant/subtasks` accepts the selected task title and requires a signed-in session. The server sends that title to GPT-OSS 20B, validates the response, and returns reviewable suggestions. The app saves only the suggestions selected by the user. Check [Groq’s Free plan limits](https://console.groq.com/docs/rate-limits) for the model’s current quotas.
+
+`POST /api/assistant/chat` uses the same key and authentication. It sends the user’s question and up to three previous question-and-reply pairs to GPT-OSS 20B. The endpoint returns validated text and has no task read or write operations.

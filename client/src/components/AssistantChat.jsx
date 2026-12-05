@@ -1,0 +1,117 @@
+import { useEffect, useRef, useState } from "react";
+
+export default function AssistantChat({ ask }) {
+  const [question, setQuestion] = useState("");
+  const [turns, setTurns] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [error, setError] = useState("");
+  const request = useRef(null);
+  const speech = useRef(null);
+  const canSpeak = typeof window.SpeechSynthesisUtterance === "function" && Boolean(window.speechSynthesis);
+
+  useEffect(() => () => {
+    request.current?.abort();
+    request.current = null;
+    if (speech.current) {
+      speech.current = null;
+      window.speechSynthesis.cancel();
+    }
+  }, []);
+
+  async function submit(event) {
+    event.preventDefault();
+    const text = question.trim();
+    if (!text || request.current) return;
+    stopSpeaking();
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    setError("");
+    try {
+      const reply = await ask(text, turns, controller.signal);
+      if (controller.signal.aborted) return;
+      setTurns((current) => [...current.slice(-2), { question: text, reply }]);
+      setQuestion("");
+    } catch (failure) {
+      if (!controller.signal.aborted) setError(failure.message);
+    } finally {
+      if (request.current === controller) {
+        request.current = null;
+        setBusy(false);
+      }
+    }
+  }
+
+  function stopSpeaking() {
+    if (speech.current) {
+      speech.current = null;
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+  }
+
+  function readReply() {
+    if (speaking) {
+      stopSpeaking();
+      return;
+    }
+    const utterance = new window.SpeechSynthesisUtterance(turns.at(-1).reply);
+    function finish() {
+      if (speech.current !== utterance) return;
+      speech.current = null;
+      setSpeaking(false);
+    }
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    speech.current = utterance;
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function clearConversation() {
+    request.current?.abort();
+    request.current = null;
+    setBusy(false);
+    setTurns([]);
+    setQuestion("");
+    setError("");
+    stopSpeaking();
+  }
+
+  return (
+    <details className="assistant-chat">
+      <summary>Ask AI</summary>
+      <p>Your question and recent replies go to Groq. Your task list stays in VoxTask.</p>
+      {turns.length > 0 && (
+        <ol className="assistant-chat-turns" aria-label="Recent conversation" aria-live="polite">
+          {turns.map((turn, index) => <li key={index}>
+            <p><strong>You</strong> {turn.question}</p>
+            <p><strong>VoxTask</strong> {turn.reply}</p>
+          </li>)}
+        </ol>
+      )}
+      <form className="typed-command" onSubmit={submit}>
+        <label htmlFor="assistant-question">Ask a planning question</label>
+        <div className="typed-command-controls">
+          <input id="assistant-question" value={question} maxLength={600} disabled={busy}
+            placeholder="How should I plan my revision?"
+            onChange={(event) => setQuestion(event.target.value)} />
+          <button type="submit" className="secondary-button" disabled={busy || !question.trim()}>Send question</button>
+        </div>
+      </form>
+      {busy && <p role="status">Waiting for an AI reply…</p>}
+      {error && <p className="input-message" role="alert">{error}</p>}
+      {(turns.length > 0 || busy) && (
+        <div className="account-actions assistant-chat-actions">
+          {canSpeak && turns.length > 0 && (
+            <button type="button" className="secondary-button" disabled={busy} onClick={readReply}>
+              {speaking ? "Stop reading" : "Read latest reply aloud"}
+            </button>
+          )}
+          <button type="button" className="secondary-button" onClick={clearConversation}>Clear conversation</button>
+        </div>
+      )}
+    </details>
+  );
+}

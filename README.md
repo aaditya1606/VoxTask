@@ -99,6 +99,8 @@ When a title contains “to”, put the titles in quotes when typing, as in `Ren
 
 To run several commands together, separate them with **then**, as in `Add task Buy milk, then show pending tasks`. Each step can refer to changes from earlier steps. If a step can’t be resolved, VoxTask leaves the task list as it was. A sequence that deletes tasks shows all steps for confirmation before applying them.
 
+Open **Ask AI** in the signed-in Voice Assistant to get planning advice or ask a follow-up. Your question and up to three previous exchanges go to Groq. The conversation stays in the open workspace and can be cleared. Select **Read latest reply aloud** when the browser supports speech playback.
+
 1. Open VoxTask in a supported browser.
 2. Click **Voice** in the sidebar or **Start listening** in the voice assistant.
 3. Allow microphone access when prompted.

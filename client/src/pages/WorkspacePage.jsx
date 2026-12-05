@@ -27,7 +27,7 @@ function readTaskDetails(data, fallbackPriority) {
   return { ...details, repeat: normalizeRepeat(data.get("repeat"), details.dueDate) };
 }
 
-export default function WorkspacePage({ storage, accountPanel, subtaskAssistant }) {
+export default function WorkspacePage({ storage, accountPanel, subtaskAssistant, chatAssistant }) {
   const {
     tasks, storageWarning, getTasks, addTask, editTask, completeTask, deleteTask, restoreTask, saveTaskList,
   } = useTasks(storage);
@@ -388,6 +388,7 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant 
         {isBoard && <DateStrip start={stripStart} selected={date} onSelect={selectDate} />}
         <div className="workspace-overview">
           <VoiceControls
+            chatAssistant={chatAssistant}
             status={status}
             message={voiceMessage}
             onToggle={toggleWorkspaceVoice}
