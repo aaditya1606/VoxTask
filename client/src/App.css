@@ -415,8 +415,8 @@
 .assistant-chat-turns p { margin: 4px 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .assistant-chat-reply > strong:first-child { display: block; margin-bottom: 4px; }
 .assistant-chat-actions { margin-top: 8px; }
-.priority-suggestion { grid-column: 1 / -1; min-width: 0; }
-.priority-suggestion p { margin: 5px 0; font-size: 13px; overflow-wrap: anywhere; }
+.editor-suggestion { grid-column: 1 / -1; min-width: 0; }
+.editor-suggestion p { margin: 5px 0; font-size: 13px; overflow-wrap: anywhere; }
 
 .task-progress { color: var(--progress-ink); }
 .task-progress h2 { font-size: 20px; }

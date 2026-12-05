@@ -12,6 +12,7 @@ export async function getAssistantAvailability(signal) {
     subtasks: capabilities.assistantEnabled === true,
     chat: capabilities.chatEnabled === true,
     priority: capabilities.priorityEnabled === true,
+    cards: capabilities.cardSuggestionsEnabled === true,
   };
 }
 
@@ -51,5 +52,14 @@ export async function requestPrioritySuggestion(userId, title, daysUntilDue, sig
   if (!taskPriorities.includes(result?.priority) || typeof result.reason !== "string" || !result.reason.trim()) {
     throw new Error("Couldn’t suggest a priority right now.");
   }
-  return result;
+  return { value: result.priority, reason: result.reason };
+}
+
+export async function requestCardSuggestion(userId, title, cards, signal) {
+  const result = await requestAssistant(userId, "card", { title, cards }, signal);
+  if ((result?.card !== null && !cards.includes(result?.card)) ||
+    typeof result?.reason !== "string" || !result.reason.trim()) {
+    throw new Error("Couldn’t suggest a card right now.");
+  }
+  return { value: result.card, reason: result.reason };
 }

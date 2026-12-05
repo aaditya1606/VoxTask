@@ -1,9 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { daysUntilLocalDate } from "../lib/localDate.js";
 
 const TITLE_LIMIT = 300;
 
-export default function PrioritySuggestion({ title, dueDate, priority, request, onUse }) {
+export default function EditorSuggestion({ kind, title, selected, request, disclosure, onUse }) {
   const descriptionId = useId();
   const activeRequest = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -22,7 +21,7 @@ export default function PrioritySuggestion({ title, dueDate, priority, request, 
     setError("");
     setSuggestion(null);
     try {
-      const result = await request(trimmedTitle, daysUntilLocalDate(dueDate), controller.signal);
+      const result = await request(trimmedTitle, controller.signal);
       if (!controller.signal.aborted) setSuggestion(result);
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure.message);
@@ -33,21 +32,25 @@ export default function PrioritySuggestion({ title, dueDate, priority, request, 
   }
 
   return (
-    <div className="priority-suggestion">
+    <div className="editor-suggestion">
       <button type="button" className="secondary-button" aria-describedby={descriptionId}
         onClick={generate} disabled={busy || !trimmedTitle || titleTooLong}>
-        Suggest priority
+        Suggest {kind}
       </button>
-      <p id={descriptionId}>Sends the task title and days until its due date to Groq.</p>
-      {titleTooLong && <p>Priority suggestions support titles up to {TITLE_LIMIT} characters.</p>}
-      {busy && <p role="status">Checking priority…</p>}
+      <p id={descriptionId}>{disclosure}</p>
+      {titleTooLong && <p>Suggestions support titles up to {TITLE_LIMIT} characters.</p>}
+      {busy && <p role="status">Checking {kind}…</p>}
       {error && <p className="input-message" role="alert">{error}</p>}
       {suggestion && (
         <>
-          <p role="status"><strong>Suggested priority: {suggestion.priority}.</strong> {suggestion.reason}</p>
-          {suggestion.priority === priority ? <p>This priority is selected in the editor.</p> : (
-            <button type="button" className="secondary-button" onClick={() => onUse(suggestion.priority)}>
-              Use {suggestion.priority} priority
+          <p role="status">
+            <strong>{suggestion.value === null ? `No matching ${kind}.` : `Suggested ${kind}: ${suggestion.value}.`}</strong>{" "}
+            {suggestion.reason}
+          </p>
+          {suggestion.value === selected && <p>This {kind} is selected in the editor.</p>}
+          {suggestion.value !== null && suggestion.value !== selected && (
+            <button type="button" className="secondary-button" onClick={() => onUse(suggestion.value)}>
+              Use {suggestion.value} {kind}
             </button>
           )}
         </>

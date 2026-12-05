@@ -52,7 +52,7 @@ export default function TaskItem({
               required
             />
             <TaskDetailsFields priority={task.priority} dueDate={dueDate} category={task.category} cardNames={cardNames}
-              repeat={task.repeat} taskTitle={editingTask.title} suggestPriority={taskAssistant?.prioritize} />
+              repeat={task.repeat} taskTitle={editingTask.title} taskAssistant={taskAssistant} />
             <button type="submit" className="save-edit-button">Save</button>
             <button type="button" className="cancel-edit-button" onClick={onCancel}>Cancel</button>
           </form>

@@ -1,10 +1,11 @@
 import express from "express";
 import { chatInput } from "./assistantChat.js";
+import { cardSuggestionInput } from "./cardSuggestions.js";
 import { priorityInput } from "./prioritySuggestions.js";
 import { suggestionInput } from "./subtaskSuggestions.js";
 import { workspaceWrite } from "./workspaceSchema.js";
 
-export function createApp(repository, { suggestSubtasks, replyToQuestion, suggestPriority } = {}) {
+export function createApp(repository, { suggestSubtasks, replyToQuestion, suggestPriority, suggestCard } = {}) {
   const app = express();
   app.disable("x-powered-by");
   app.get("/api/health", (_request, response) => response.json({
@@ -12,6 +13,7 @@ export function createApp(repository, { suggestSubtasks, replyToQuestion, sugges
     assistantEnabled: Boolean(suggestSubtasks),
     chatEnabled: Boolean(replyToQuestion),
     priorityEnabled: Boolean(suggestPriority),
+    cardSuggestionsEnabled: Boolean(suggestCard),
   }));
 
   async function requireSession(request, response, next) {
@@ -91,11 +93,22 @@ export function createApp(repository, { suggestSubtasks, replyToQuestion, sugges
     limit: "4kb",
     cooldown: 5_000,
   });
+  assistantRoute("/api/assistant/card", {
+    schema: cardSuggestionInput,
+    invoke: suggestCard,
+    invalid: "Use a task title up to 300 characters and up to 100 unique card names of 160 characters each.",
+    unavailable: "Couldn’t suggest a card right now. You can still choose one manually.",
+    limited: "The AI suggestion limit was reached. Try again later.",
+    limit: "32kb",
+    cooldown: 5_000,
+  });
 
   app.use((error, request, response, _next) => {
     if (error.type === "entity.too.large") {
       const message = request.path === "/api/assistant/chat"
         ? "The AI conversation is too large. Clear the conversation and try again."
+        : request.path === "/api/assistant/card"
+        ? "The card suggestion request is too large. Choose a card manually."
         : request.path === "/api/assistant/subtasks" || request.path === "/api/assistant/priority"
         ? "The suggestion request is too large. Use a task title of up to 300 characters."
         : "This workspace exceeds the 5 MB limit.";

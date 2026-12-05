@@ -1,14 +1,17 @@
 import { useState } from "react";
 import { taskPriorities } from "../features/tasks/taskModel.js";
 import { repeatOptions } from "../features/tasks/taskRecurrence.js";
-import { isLocalDateKey } from "../lib/localDate.js";
-import PrioritySuggestion from "./PrioritySuggestion.jsx";
+import { daysUntilLocalDate, isLocalDateKey } from "../lib/localDate.js";
+import EditorSuggestion from "./EditorSuggestion.jsx";
 
 export default function TaskDetailsFields({
-  priority = "Medium", dueDate, category, cardNames, repeat, taskTitle, suggestPriority,
+  priority = "Medium", dueDate, category, cardNames, repeat, taskTitle, taskAssistant,
 }) {
   const [priorityValue, setPriorityValue] = useState(priority);
+  const [cardValue, setCardValue] = useState(category);
   const [dueDateValue, setDueDateValue] = useState(() => isLocalDateKey(dueDate) ? dueDate : "");
+  const selectedCard = cardNames?.includes(cardValue) ? cardValue : category;
+  const namedCards = cardNames?.filter((name) => name.trim()) ?? [];
   const [repeatValue, setRepeatValue] = useState(
     repeatOptions.some(([value]) => value === repeat) ? repeat : "",
   );
@@ -17,7 +20,7 @@ export default function TaskDetailsFields({
       {cardNames && (
         <label className="task-card-field">
           Card
-          <select name="category" aria-label="Task card" defaultValue={category}>
+          <select name="category" aria-label="Task card" value={selectedCard} onChange={(event) => setCardValue(event.target.value)}>
             {cardNames.map((name) => <option key={name} value={name}>{name || "Unnamed card"}</option>)}
           </select>
         </label>
@@ -48,12 +51,22 @@ export default function TaskDetailsFields({
           {repeatOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
-      {suggestPriority && <PrioritySuggestion
-        key={JSON.stringify([taskTitle, dueDateValue])}
+      {taskAssistant?.categorize && namedCards.length > 0 && <EditorSuggestion
+        key={JSON.stringify(["card", taskTitle, namedCards])}
+        kind="card"
         title={taskTitle}
-        dueDate={dueDateValue}
-        priority={priorityValue}
-        request={suggestPriority}
+        selected={selectedCard}
+        disclosure="Sends the task title and available card names to Groq."
+        request={(title, signal) => taskAssistant.categorize(title, namedCards, signal)}
+        onUse={setCardValue}
+      />}
+      {taskAssistant?.prioritize && <EditorSuggestion
+        key={JSON.stringify(["priority", taskTitle, dueDateValue])}
+        kind="priority"
+        title={taskTitle}
+        selected={priorityValue}
+        disclosure="Sends the task title and days until its due date to Groq."
+        request={(title, signal) => taskAssistant.prioritize(title, daysUntilLocalDate(dueDateValue), signal)}
         onUse={setPriorityValue}
       />}
     </div>

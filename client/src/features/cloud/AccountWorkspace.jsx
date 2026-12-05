@@ -4,7 +4,7 @@ import { authClient, authProject } from "./authClient.js";
 import { displayNameFor } from "./profile.js";
 import ProfileEditor from "./ProfileEditor.jsx";
 import {
-  getAssistantAvailability, requestAssistantReply, requestPrioritySuggestion, requestSubtaskSuggestions,
+  getAssistantAvailability, requestAssistantReply, requestCardSuggestion, requestPrioritySuggestion, requestSubtaskSuggestions,
 } from "./assistantApi.js";
 import { createWorkspaceSync, readGuestWorkspace, requestWorkspace } from "./workspaceSync.js";
 
@@ -160,6 +160,9 @@ function CloudBoard({ controller, user, reload, signOut, assistantFeatures }) {
       suggest: assistantFeatures.subtasks ? (title, signal) => requestSubtaskSuggestions(user.id, title, signal) : undefined,
       prioritize: assistantFeatures.priority
         ? (title, daysUntilDue, signal) => requestPrioritySuggestion(user.id, title, daysUntilDue, signal)
+        : undefined,
+      categorize: assistantFeatures.cards
+        ? (title, cards, signal) => requestCardSuggestion(user.id, title, cards, signal)
         : undefined,
     }}
     chatAssistant={assistantFeatures.chat

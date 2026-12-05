@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createApp } from "./app.js";
 import { createGroqChat } from "./assistantChat.js";
+import { createGroqCardSuggestion } from "./cardSuggestions.js";
 import { createGroqPriority } from "./prioritySuggestions.js";
 import { createGroqSuggestions } from "./subtaskSuggestions.js";
 import { createSupabaseWorkspace } from "./supabaseWorkspace.js";
@@ -22,6 +23,7 @@ const repository = createSupabaseWorkspace({ url: SUPABASE_URL, key: SUPABASE_PU
 const suggestSubtasks = GROQ_API_KEY ? createGroqSuggestions({ key: GROQ_API_KEY }) : undefined;
 const replyToQuestion = GROQ_API_KEY ? createGroqChat({ key: GROQ_API_KEY }) : undefined;
 const suggestPriority = GROQ_API_KEY ? createGroqPriority({ key: GROQ_API_KEY }) : undefined;
-createApp(repository, { suggestSubtasks, replyToQuestion, suggestPriority }).listen(PORT, "127.0.0.1", () => {
+const suggestCard = GROQ_API_KEY ? createGroqCardSuggestion({ key: GROQ_API_KEY }) : undefined;
+createApp(repository, { suggestSubtasks, replyToQuestion, suggestPriority, suggestCard }).listen(PORT, "127.0.0.1", () => {
   console.log(`VoxTask API listening on http://127.0.0.1:${PORT}`);
 });

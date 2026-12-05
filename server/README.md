@@ -23,3 +23,5 @@ Create a [Groq API key](https://console.groq.com/keys) in a Free plan organizati
 `POST /api/assistant/chat` uses the same key and authentication. It sends the user’s question and up to three previous question-and-reply pairs to GPT-OSS 20B. The endpoint returns validated text and has no task read or write operations.
 
 `POST /api/assistant/priority` accepts a task title and a relative deadline in calendar days, or `null` for an undated task. It returns a validated Low, Medium, or High suggestion and a brief reason. The user can select it in the editor and save it through the existing task workflow.
+
+`POST /api/assistant/card` accepts a task title and available card names. The server returns an exact name from the supplied list or `null` when there is no clear match. Card moves use the existing editor and Save action.
