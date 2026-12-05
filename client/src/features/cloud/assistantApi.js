@@ -15,7 +15,16 @@ export async function getAssistantAvailability(signal) {
     priority: capabilities.priorityEnabled === true,
     cards: capabilities.cardSuggestionsEnabled === true,
     dayPlan: capabilities.dailyPlanEnabled === true,
+    analytics: capabilities.analyticsInsightsEnabled === true,
   };
+}
+
+export async function requestAnalyticsInsights(userId, summary, signal) {
+  const result = await requestAssistant(userId, "analytics", summary, signal);
+  if (typeof result?.insight !== "string" || !result.insight.trim()) {
+    throw new Error("The AI insight was empty.");
+  }
+  return result.insight;
 }
 
 async function requestAssistant(userId, path, body, signal) {

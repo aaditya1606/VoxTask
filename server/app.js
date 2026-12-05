@@ -1,4 +1,5 @@
 import express from "express";
+import { analyticsInput } from "./analyticsInsights.js";
 import { chatInput } from "./assistantChat.js";
 import { cardSuggestionInput } from "./cardSuggestions.js";
 import { dailyPlanInput } from "./dailyPlan.js";
@@ -6,7 +7,7 @@ import { priorityInput } from "./prioritySuggestions.js";
 import { suggestionInput } from "./subtaskSuggestions.js";
 import { workspaceWrite } from "./workspaceSchema.js";
 
-export function createApp(repository, { suggestSubtasks, replyToQuestion, suggestPriority, suggestCard, generateDailyPlan } = {}) {
+export function createApp(repository, { suggestSubtasks, replyToQuestion, suggestPriority, suggestCard, generateDailyPlan, generateInsights } = {}) {
   const app = express();
   app.disable("x-powered-by");
   app.get("/api/health", (_request, response) => response.json({
@@ -16,6 +17,7 @@ export function createApp(repository, { suggestSubtasks, replyToQuestion, sugges
     priorityEnabled: Boolean(suggestPriority),
     cardSuggestionsEnabled: Boolean(suggestCard),
     dailyPlanEnabled: Boolean(generateDailyPlan),
+    analyticsInsightsEnabled: Boolean(generateInsights),
   }));
 
   async function requireSession(request, response, next) {
@@ -114,6 +116,16 @@ export function createApp(repository, { suggestSubtasks, replyToQuestion, sugges
     cooldown: 5_000,
   });
 
+  assistantRoute("/api/assistant/analytics", {
+    schema: analyticsInput,
+    invoke: generateInsights,
+    invalid: "Invalid analytics summary.",
+    unavailable: "Couldn’t generate insights right now. Try again.",
+    limited: "The AI insights limit was reached. Try again later.",
+    limit: "4kb",
+    cooldown: 5_000,
+  });
+
   app.use((error, request, response, _next) => {
     if (error.type === "entity.too.large") {
       const message = request.path === "/api/assistant/chat"
@@ -122,6 +134,8 @@ export function createApp(repository, { suggestSubtasks, replyToQuestion, sugges
         ? "The card suggestion request is too large. Choose a card manually."
         : request.path === "/api/assistant/day-plan"
         ? "The planning request is too large."
+        : request.path === "/api/assistant/analytics"
+        ? "The analytics summary is too large."
         : request.path === "/api/assistant/subtasks" || request.path === "/api/assistant/priority"
         ? "The suggestion request is too large. Use a task title of up to 300 characters."
         : "This workspace exceeds the 5 MB limit.";

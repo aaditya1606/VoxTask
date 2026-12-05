@@ -6,7 +6,7 @@ import ProfileEditor from "./ProfileEditor.jsx";
 import ReminderPushSettings from "./ReminderPushSettings.jsx";
 import { disableReminderPush, pushConfigured } from "./reminderPush.js";
 import {
-  getAssistantAvailability, requestAssistantReply, requestCardSuggestion, requestDailyPlan,
+  getAssistantAvailability, requestAnalyticsInsights, requestAssistantReply, requestCardSuggestion, requestDailyPlan,
   requestPrioritySuggestion, requestSubtaskSuggestions,
 } from "./assistantApi.js";
 import { createWorkspaceSync, readGuestWorkspace, requestWorkspace } from "./workspaceSync.js";
@@ -175,6 +175,9 @@ function CloudBoard({ controller, user, reload, signOut, assistantFeatures }) {
       : undefined}
     agendaAssistant={assistantFeatures.dayPlan
       ? { plan: (minutes, tasks, signal) => requestDailyPlan(user.id, minutes, tasks, signal) }
+      : undefined}
+    analyticsAssistant={assistantFeatures.analytics
+      ? (summary, signal) => requestAnalyticsInsights(user.id, summary, signal)
       : undefined}
   />;
 }

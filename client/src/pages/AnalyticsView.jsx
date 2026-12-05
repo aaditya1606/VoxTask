@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useOutletContext } from "react-router";
+import AnalyticsInsights from "../components/AnalyticsInsights.jsx";
 import { analyticsPeriods, taskAnalytics } from "../features/tasks/taskAnalytics.js";
 import { parseLocalDate } from "../lib/localDate.js";
 
@@ -10,11 +11,17 @@ function taskCount(count) {
 }
 
 export default function AnalyticsView() {
-  const { tasks } = useOutletContext();
+  const { tasks, analyticsAssistant } = useOutletContext();
   const [period, setPeriod] = useState("week");
   const report = taskAnalytics(tasks, period);
   const rate = report.total ? `${Math.round(report.completed * 100 / report.total)}%` : "—";
   const periodName = analyticsPeriods.find(([value]) => value === period)[1];
+  const summary = {
+    total: report.total,
+    completed: report.completed,
+    streak: report.streak,
+    daily: report.activity.map(({ count }) => count),
+  };
 
   return (
     <div className="analytics-layout">
@@ -54,6 +61,11 @@ export default function AnalyticsView() {
           {taskCount(report.undated)} completed before dates were tracked count toward workspace progress.
         </p>}
       </section>
+      {analyticsAssistant && <AnalyticsInsights
+        key={JSON.stringify([period, report.activity[0]?.day, summary])}
+        summary={summary}
+        generate={analyticsAssistant}
+      />}
       <section className="agenda-panel analytics-categories" aria-labelledby="category-report-title">
         <h2 id="category-report-title">Category progress</h2>
         {report.categories.length === 0 ? <p>Add a task to see category progress.</p> : (

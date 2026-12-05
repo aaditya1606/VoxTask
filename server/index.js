@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createApp } from "./app.js";
+import { createGroqAnalyticsInsights } from "./analyticsInsights.js";
 import { createGroqChat } from "./assistantChat.js";
 import { createGroqCardSuggestion } from "./cardSuggestions.js";
 import { createGroqDailyPlan } from "./dailyPlan.js";
@@ -26,6 +27,7 @@ const replyToQuestion = GROQ_API_KEY ? createGroqChat({ key: GROQ_API_KEY }) : u
 const suggestPriority = GROQ_API_KEY ? createGroqPriority({ key: GROQ_API_KEY }) : undefined;
 const suggestCard = GROQ_API_KEY ? createGroqCardSuggestion({ key: GROQ_API_KEY }) : undefined;
 const generateDailyPlan = GROQ_API_KEY ? createGroqDailyPlan({ key: GROQ_API_KEY }) : undefined;
-createApp(repository, { suggestSubtasks, replyToQuestion, suggestPriority, suggestCard, generateDailyPlan }).listen(PORT, "127.0.0.1", () => {
+const generateInsights = GROQ_API_KEY ? createGroqAnalyticsInsights({ key: GROQ_API_KEY }) : undefined;
+createApp(repository, { suggestSubtasks, replyToQuestion, suggestPriority, suggestCard, generateDailyPlan, generateInsights }).listen(PORT, "127.0.0.1", () => {
   console.log(`VoxTask API listening on http://127.0.0.1:${PORT}`);
 });

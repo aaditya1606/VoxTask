@@ -108,7 +108,7 @@ The local API proxy returned HTTP 200 for health and 401 without a user session.
 - [x] Implement per-browser opt-in, generic Web Push alerts, a delivery migration, and a Supabase Cron job. Verified database scoping, due claims, duplicate prevention, retries and opt-out with disposable data, plus account controls in a browser with simulated push permission and subscription.
 - [ ] Configure the hosted scheduler and verify live Web Push delivery with the tab closed.
 - [x] Build daily, weekly, and monthly analytics with workspace completion rates, current streaks, an activity heatmap, and category reports. Verified manual and typed completions, reopening, undo, reload, legacy totals, and the 320px layout. All 60 tests, lint, and build passed.
-- [ ] Add AI-generated analytics insights.
+- [x] Generate opt-in analytics insights from numeric summaries. Verified the payload and output validation, live Groq response with synthetic counts, and browser behavior after a period change or provider error.
 - [ ] Add Pomodoro, focus session history, daily goals, quick notes, and relevant account settings.
 
 ## Phase 7 · Testing and deployment

@@ -38,7 +38,7 @@ function readTaskDetails(data, fallbackPriority, previousReminder) {
 
 const invalidReminderMessage = "Choose a valid reminder date and time in your local time zone.";
 
-export default function WorkspacePage({ storage, accountPanel, taskAssistant, chatAssistant, agendaAssistant }) {
+export default function WorkspacePage({ storage, accountPanel, taskAssistant, chatAssistant, agendaAssistant, analyticsAssistant }) {
   const {
     tasks, storageWarning, getTasks, addTask, editTask, completeTask, deleteTask, restoreTask, saveTaskList,
   } = useTasks(storage);
@@ -439,7 +439,7 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
           </button>
         </header>
         {accountPanel}
-        {isAnalytics && <Outlet context={{ tasks }} />}
+        {isAnalytics && <Outlet context={{ tasks, analyticsAssistant }} />}
         {isBoard && <DateStrip start={stripStart} selected={date} onSelect={selectDate} />}
         <div className="workspace-overview">
           <VoiceControls
