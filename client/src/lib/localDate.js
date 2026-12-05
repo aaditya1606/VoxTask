@@ -14,3 +14,9 @@ export function isLocalDateKey(value) {
     /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     localDateKey(parseLocalDate(value)) === value;
 }
+
+export function daysUntilLocalDate(dueDate, today = localDateKey(new Date())) {
+  if (!isLocalDateKey(dueDate)) return null;
+  const utcMidnight = (key) => Date.parse(`${key}T00:00:00Z`);
+  return (utcMidnight(dueDate) - utcMidnight(today)) / 86_400_000;
+}

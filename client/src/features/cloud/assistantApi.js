@@ -1,4 +1,5 @@
 import { authClient } from "./authClient.js";
+import { taskPriorities } from "../tasks/taskModel.js";
 
 export async function getAssistantAvailability(signal) {
   const response = await fetch("/api/health", {
@@ -7,7 +8,11 @@ export async function getAssistantAvailability(signal) {
   });
   if (!response.ok) throw new Error("Assistant availability is unknown.");
   const capabilities = await response.json();
-  return { subtasks: capabilities.assistantEnabled === true, chat: capabilities.chatEnabled === true };
+  return {
+    subtasks: capabilities.assistantEnabled === true,
+    chat: capabilities.chatEnabled === true,
+    priority: capabilities.priorityEnabled === true,
+  };
 }
 
 async function requestAssistant(userId, path, body, signal) {
@@ -39,4 +44,12 @@ export async function requestAssistantReply(userId, question, history, signal) {
   const result = await requestAssistant(userId, "chat", { question, history }, signal);
   if (typeof result?.reply !== "string" || !result.reply.trim()) throw new Error("The AI reply was empty.");
   return result.reply;
+}
+
+export async function requestPrioritySuggestion(userId, title, daysUntilDue, signal) {
+  const result = await requestAssistant(userId, "priority", { title, daysUntilDue }, signal);
+  if (!taskPriorities.includes(result?.priority) || typeof result.reason !== "string" || !result.reason.trim()) {
+    throw new Error("Couldn’t suggest a priority right now.");
+  }
+  return result;
 }

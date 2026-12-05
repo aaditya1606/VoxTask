@@ -10,7 +10,7 @@ const dueDateLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "
 
 export default function TaskItem({
   task, compact, cardNames, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete,
-  onSubtasksChange, subtaskAssistant,
+  onSubtasksChange, taskAssistant,
 }) {
   const editing = editingTask?.id === task.id;
   const dueDate = isLocalDateKey(task.dueDate) ? task.dueDate : "";
@@ -51,7 +51,8 @@ export default function TaskItem({
               autoFocus
               required
             />
-            <TaskDetailsFields priority={task.priority} dueDate={dueDate} category={task.category} cardNames={cardNames} repeat={task.repeat} />
+            <TaskDetailsFields priority={task.priority} dueDate={dueDate} category={task.category} cardNames={cardNames}
+              repeat={task.repeat} taskTitle={editingTask.title} suggestPriority={taskAssistant?.prioritize} />
             <button type="submit" className="save-edit-button">Save</button>
             <button type="button" className="cancel-edit-button" onClick={onCancel}>Cancel</button>
           </form>
@@ -65,7 +66,7 @@ export default function TaskItem({
               </time>
             )}
             {repeatLabel && <span className="task-repeat">Repeats {repeatLabel.toLowerCase()}</span>}
-            <TaskSubtasks task={task} onUpdate={onSubtasksChange} assistant={subtaskAssistant} />
+            <TaskSubtasks task={task} onUpdate={onSubtasksChange} assistant={taskAssistant} />
           </>
         )}
       </div>

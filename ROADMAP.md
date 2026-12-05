@@ -95,7 +95,8 @@ The local API proxy returned HTTP 200 for health and 401 without a user session.
 - [ ] Verify question dictation and playback with a live microphone and speakers.
 - [x] Add typed and spoken task rename and reopen. Browser checks with disposable data covered quoted titles, ambiguous targets, open manual edits, simulated speech, and task details after reload.
 - [x] Run typed and spoken command sequences separated by “then”. Validate dependent steps before saving and review any deletions together. Browser checks covered cancel, stale previews, undo, simulated speech, and rollback on storage failure.
-- [ ] Support categorization, priority suggestions, daily plans, and task breakdowns beyond selected subtask suggestions.
+- [x] Add reviewable priority suggestions to the signed-in task editor. Verify live recommendations for a due-today task and an optional undated task, and verify draft selection, cancel, save, reload, and manual fallback in an isolated browser.
+- [ ] Support categorization, daily plans, and task breakdowns beyond selected subtask suggestions.
 - [ ] Verify service-mediated task changes, approval behavior, deterministic fallback, and language support within the agreed scope.
 
 ## Phase 6 · Productivity

@@ -3,7 +3,9 @@ import WorkspacePage from "../../pages/WorkspacePage.jsx";
 import { authClient, authProject } from "./authClient.js";
 import { displayNameFor } from "./profile.js";
 import ProfileEditor from "./ProfileEditor.jsx";
-import { getAssistantAvailability, requestAssistantReply, requestSubtaskSuggestions } from "./assistantApi.js";
+import {
+  getAssistantAvailability, requestAssistantReply, requestPrioritySuggestion, requestSubtaskSuggestions,
+} from "./assistantApi.js";
 import { createWorkspaceSync, readGuestWorkspace, requestWorkspace } from "./workspaceSync.js";
 
 function SignInPanel({ panelRef }) {
@@ -154,9 +156,12 @@ function CloudBoard({ controller, user, reload, signOut, assistantFeatures }) {
     key={view}
     storage={controller.storage}
     accountPanel={panel}
-    subtaskAssistant={assistantFeatures.subtasks
-      ? { suggest: (title, signal) => requestSubtaskSuggestions(user.id, title, signal) }
-      : undefined}
+    taskAssistant={{
+      suggest: assistantFeatures.subtasks ? (title, signal) => requestSubtaskSuggestions(user.id, title, signal) : undefined,
+      prioritize: assistantFeatures.priority
+        ? (title, daysUntilDue, signal) => requestPrioritySuggestion(user.id, title, daysUntilDue, signal)
+        : undefined,
+    }}
     chatAssistant={assistantFeatures.chat
       ? { ask: (question, history, signal) => requestAssistantReply(user.id, question, history, signal) }
       : undefined}
@@ -259,7 +264,7 @@ export default function AccountWorkspace() {
   if (session === undefined) return <main className="account-loading"><p role="status">Opening VoxTask…</p></main>;
   if (!session) return <WorkspacePage
     accountPanel={<SignInPanel panelRef={signInPanel} />}
-    subtaskAssistant={assistantFeatures.subtasks ? { signIn: openSignIn } : undefined}
+    taskAssistant={assistantFeatures.subtasks ? { signIn: openSignIn } : undefined}
     chatAssistant={assistantFeatures.chat ? { signIn: openSignIn } : undefined}
   />;
   return (

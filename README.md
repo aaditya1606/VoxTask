@@ -89,6 +89,8 @@ Select **Edit profile** to set a display name. To clear it, save the field empty
 
 When AI suggestions are configured, open a task’s **Subtasks** and select **Suggest subtasks with AI**. Guests see **Sign in for AI suggestions**, which opens the sign-in form. VoxTask sends the task title to Groq. Select the suggestions you want and click **Add selected subtasks**.
 
+In a signed-in workspace, open a task’s **Edit** form and select **Suggest priority**. VoxTask sends the title and the number of days until the due date to Groq. **Use High priority**, **Use Medium priority**, or **Use Low priority** selects that value in the editor. Click **Save** to apply it.
+
 If another device saves first, VoxTask keeps your draft in the current tab. You can download it before selecting **Use cloud version**. Pending drafts survive reload in the same tab and are cleared after a successful sync.
 
 ## Using Voice Input

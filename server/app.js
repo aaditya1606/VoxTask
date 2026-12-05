@@ -1,15 +1,17 @@
 import express from "express";
 import { chatInput } from "./assistantChat.js";
+import { priorityInput } from "./prioritySuggestions.js";
 import { suggestionInput } from "./subtaskSuggestions.js";
 import { workspaceWrite } from "./workspaceSchema.js";
 
-export function createApp(repository, { suggestSubtasks, replyToQuestion } = {}) {
+export function createApp(repository, { suggestSubtasks, replyToQuestion, suggestPriority } = {}) {
   const app = express();
   app.disable("x-powered-by");
   app.get("/api/health", (_request, response) => response.json({
     status: "ok",
     assistantEnabled: Boolean(suggestSubtasks),
     chatEnabled: Boolean(replyToQuestion),
+    priorityEnabled: Boolean(suggestPriority),
   }));
 
   async function requireSession(request, response, next) {
@@ -80,12 +82,21 @@ export function createApp(repository, { suggestSubtasks, replyToQuestion } = {})
     limit: "32kb",
     cooldown: 1_000,
   });
+  assistantRoute("/api/assistant/priority", {
+    schema: priorityInput,
+    invoke: suggestPriority,
+    invalid: "Use a task title of up to 300 characters and a valid due date.",
+    unavailable: "Couldn’t suggest a priority right now. You can still choose one manually.",
+    limited: "The AI suggestion limit was reached. Try again later.",
+    limit: "4kb",
+    cooldown: 5_000,
+  });
 
   app.use((error, request, response, _next) => {
     if (error.type === "entity.too.large") {
       const message = request.path === "/api/assistant/chat"
         ? "The AI conversation is too large. Clear the conversation and try again."
-        : request.path === "/api/assistant/subtasks"
+        : request.path === "/api/assistant/subtasks" || request.path === "/api/assistant/priority"
         ? "The suggestion request is too large. Use a task title of up to 300 characters."
         : "This workspace exceeds the 5 MB limit.";
       return response.status(413).json({ error: message });
