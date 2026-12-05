@@ -56,7 +56,10 @@ export function createGroqDailyPlan(options) {
           "Use zero-based task indices. Use each selected index once. Never invent tasks. " +
           "Prefer overdue or high priority tasks. Negative daysUntilDue means already overdue for this plan, zero means due that day. " +
           "Choose fewer tasks when time is short. Use positive whole minutes, with a total no greater than the budget. " +
-          "Give one short concrete focus for each block, under 160 characters, in the task title's language.",
+          "Write every focus step in English, the Agenda interface language, regardless of the title's language. " +
+          "Give a concrete activity the user can do within the block, under 160 characters. " +
+          "The interface already displays the original title, so never repeat or translate it as the focus. " +
+          "For example, for 'revise algebra' in a 30-minute block, use 'Review key formulas, solve three practice problems, and check your mistakes.'",
       },
       { role: "user", content: JSON.stringify({ minutes, tasks }) },
     ], responseFormat);
