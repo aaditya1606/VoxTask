@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { splitReplyEmphasis } from "../features/cloud/assistantReply.js";
 
-export default function AssistantChat({ ask }) {
-  const [question, setQuestion] = useState("");
+const QUESTION_LIMIT = 600;
+
+export default function AssistantChat({
+  ask, question, onQuestionChange, recording, microphoneBusy, microphoneMessage, onMicrophoneToggle,
+}) {
   const [turns, setTurns] = useState([]);
   const [busy, setBusy] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -10,6 +13,7 @@ export default function AssistantChat({ ask }) {
   const request = useRef(null);
   const speech = useRef(null);
   const canSpeak = typeof window.SpeechSynthesisUtterance === "function" && Boolean(window.speechSynthesis);
+  const tooLong = question.length > QUESTION_LIMIT;
 
   useEffect(() => () => {
     request.current?.abort();
@@ -23,7 +27,7 @@ export default function AssistantChat({ ask }) {
   async function submit(event) {
     event.preventDefault();
     const text = question.trim();
-    if (!text || request.current) return;
+    if (!text || tooLong || recording || request.current) return;
     stopSpeaking();
     const controller = new AbortController();
     request.current = controller;
@@ -33,7 +37,7 @@ export default function AssistantChat({ ask }) {
       const reply = await ask(text, turns, controller.signal);
       if (controller.signal.aborted) return;
       setTurns((current) => [...current.slice(-2), { question: text, reply }]);
-      setQuestion("");
+      onQuestionChange("");
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure.message);
     } finally {
@@ -75,7 +79,7 @@ export default function AssistantChat({ ask }) {
     request.current = null;
     setBusy(false);
     setTurns([]);
-    setQuestion("");
+    onQuestionChange("");
     setError("");
     stopSpeaking();
   }
@@ -100,22 +104,35 @@ export default function AssistantChat({ ask }) {
       <form className="typed-command" onSubmit={submit}>
         <label htmlFor="assistant-question">Ask a planning question</label>
         <div className="typed-command-controls">
-          <input id="assistant-question" value={question} maxLength={600} disabled={busy}
+          <input id="assistant-question" value={question} maxLength={QUESTION_LIMIT} disabled={busy || recording}
             placeholder="How should I plan my revision?"
-            onChange={(event) => setQuestion(event.target.value)} />
-          <button type="submit" className="secondary-button" disabled={busy || !question.trim()}>Send question</button>
+            onChange={(event) => onQuestionChange(event.target.value)} />
+          <button type="button" className="secondary-button" disabled={busy || microphoneBusy} aria-pressed={recording}
+            onClick={() => {
+              if (!recording) stopSpeaking();
+              onMicrophoneToggle();
+            }}>
+            {recording ? "Stop question dictation" : "Dictate question"}
+          </button>
+          <button type="submit" className="secondary-button" disabled={busy || recording || tooLong || !question.trim()}>
+            Send question
+          </button>
         </div>
       </form>
       {busy && <p role="status">Waiting for an AI reply…</p>}
+      {microphoneMessage && <p role="status">{microphoneMessage}</p>}
+      {tooLong && <p className="input-message" role="alert">Shorten the question to {QUESTION_LIMIT} characters.</p>}
       {error && <p className="input-message" role="alert">{error}</p>}
       {(turns.length > 0 || busy) && (
         <div className="account-actions assistant-chat-actions">
           {canSpeak && turns.length > 0 && (
-            <button type="button" className="secondary-button" disabled={busy} onClick={readReply}>
+            <button type="button" className="secondary-button" disabled={busy || recording} onClick={readReply}>
               {speaking ? "Stop reading" : "Read latest reply aloud"}
             </button>
           )}
-          <button type="button" className="secondary-button" onClick={clearConversation}>Clear conversation</button>
+          <button type="button" className="secondary-button" disabled={recording} onClick={clearConversation}>
+            Clear conversation
+          </button>
         </div>
       )}
     </details>

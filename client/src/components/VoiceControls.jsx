@@ -12,9 +12,11 @@ const buttonLabels = {
 export default function VoiceControls({
   status, message, onToggle, onCommand, pendingDeletion, onConfirm, onCancel,
   pendingSequence, onConfirmSequence, onCancelSequence,
-  chatAssistant,
+  chatAssistant, chatQuestion, onChatQuestionChange, captureTarget, questionVoiceMessage, onToggleQuestionVoice,
 }) {
   const active = status !== "idle";
+  const commandActive = captureTarget === "command";
+  const questionActive = captureTarget === "question";
   const [commandText, setCommandText] = useState("");
 
   function submitCommand(event) {
@@ -37,11 +39,11 @@ export default function VoiceControls({
         type="button"
         className="voice-button"
         onClick={onToggle}
-        disabled={status === "stopping"}
-        aria-label={active ? "Stop voice input" : "Start voice input"}
-        aria-pressed={active}
+        disabled={status === "stopping" || questionActive}
+        aria-label={commandActive ? "Stop voice input" : "Start voice input"}
+        aria-pressed={commandActive}
       >
-        {buttonLabels[status]}
+        {buttonLabels[commandActive ? status : "idle"]}
       </button>
       <form className="typed-command" onSubmit={submitCommand}>
         <label htmlFor="assistant-command">Type a command</label>
@@ -88,7 +90,15 @@ export default function VoiceControls({
           </div>
         </div>
       )}
-      {chatAssistant?.ask && <AssistantChat ask={chatAssistant.ask} />}
+      {chatAssistant?.ask && <AssistantChat
+        ask={chatAssistant.ask}
+        question={chatQuestion}
+        onQuestionChange={onChatQuestionChange}
+        recording={questionActive}
+        microphoneBusy={commandActive || status === "stopping"}
+        microphoneMessage={questionVoiceMessage}
+        onMicrophoneToggle={onToggleQuestionVoice}
+      />}
       {chatAssistant?.signIn && (
         <button type="button" className="secondary-button assistant-chat" onClick={chatAssistant.signIn}>
           Sign in to ask AI

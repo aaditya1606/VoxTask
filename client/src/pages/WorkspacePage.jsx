@@ -42,12 +42,15 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant,
   const [editingTask, setEditingTask] = useState(null);
   const [pendingDeletion, setPendingDeletion] = useState(null);
   const [pendingSequence, setPendingSequence] = useState(null);
+  const [question, setQuestion] = useState("");
   const [deletedTask, setDeletedTask] = useState(null);
   const [formCategory, setFormCategory] = useState(null);
   const [date, setDate] = useState(() => localDateKey(new Date()));
   const [stripStart, setStripStart] = useState(date);
   const [hour, setHour] = useState("");
-  const { status, voiceMessage, setVoiceMessage, toggleVoice } = useSpeechRecognition(handleVoiceCommand);
+  const {
+    status, captureTarget, voiceMessage, setVoiceMessage, questionVoiceMessage, setQuestionVoiceMessage, toggleVoice,
+  } = useSpeechRecognition(handleSpeechResult);
   const isBoard = Boolean(useMatch({ path: "/", end: true }));
   const isAgenda = Boolean(useMatch("/agenda"));
   const showCalendar = isBoard || isAgenda;
@@ -206,7 +209,17 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant,
     return applyCommandSequence(plan, report);
   }
 
-  function handleVoiceCommand(result, report) {
+  function handleSpeechResult(result, report, target) {
+    if (target === "question") {
+      const text = Array.from(result || []).find((option) => option?.transcript?.trim())?.transcript.trim();
+      if (!text) {
+        report("No clear speech detected. Try again or type your question.");
+        return;
+      }
+      setQuestion(text);
+      report("Question captured. Review it before sending.");
+      return;
+    }
     const currentTasks = getTasks();
     const { command, transcript } = getBestVoiceCommand(result, currentTasks);
     if (!transcript) {
@@ -309,6 +322,7 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant,
   }
 
   function toggleWorkspaceVoice() {
+    if (captureTarget === "question") return;
     if (status === "idle") {
       setPendingDeletion(null);
       setPendingSequence(null);
@@ -349,8 +363,8 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant,
           <button
             type="button"
             aria-controls="voice-assistant"
-            aria-pressed={status !== "idle"}
-            disabled={status === "stopping"}
+            aria-pressed={captureTarget === "command"}
+            disabled={status === "stopping" || captureTarget === "question"}
             onClick={() => {
               document.getElementById("voice-start")?.focus();
               toggleWorkspaceVoice();
@@ -389,6 +403,14 @@ export default function WorkspacePage({ storage, accountPanel, subtaskAssistant,
         <div className="workspace-overview">
           <VoiceControls
             chatAssistant={chatAssistant}
+            chatQuestion={question}
+            onChatQuestionChange={(value) => {
+              setQuestion(value);
+              setQuestionVoiceMessage("");
+            }}
+            captureTarget={captureTarget}
+            questionVoiceMessage={questionVoiceMessage}
+            onToggleQuestionVoice={() => toggleVoice("question")}
             status={status}
             message={voiceMessage}
             onToggle={toggleWorkspaceVoice}

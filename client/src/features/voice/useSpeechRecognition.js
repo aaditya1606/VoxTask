@@ -12,9 +12,12 @@ const errorMessages = {
 
 export function useSpeechRecognition(onResult) {
   const recognitionRef = useRef(null);
+  const captureTargetRef = useRef(null);
   const onResultRef = useRef(onResult);
   const [status, setStatus] = useState("idle");
   const [voiceMessage, setVoiceMessage] = useState("");
+  const [questionVoiceMessage, setQuestionVoiceMessage] = useState("");
+  const [captureTarget, setCaptureTarget] = useState(null);
 
   useLayoutEffect(() => {
     onResultRef.current = onResult;
@@ -35,28 +38,30 @@ export function useSpeechRecognition(onResult) {
     }
   }, []);
 
-  function toggleVoice() {
+  function toggleVoice(target = "command") {
     const current = recognitionRef.current;
+    const isQuestion = target === "question";
+    const report = isQuestion ? setQuestionVoiceMessage : setVoiceMessage;
     if (current) {
-      if (status === "stopping") return;
+      if (status === "stopping" || captureTargetRef.current !== target) return;
       try {
         setStatus("stopping");
-        setVoiceMessage("Stopping voice input...");
+        report("Stopping voice input...");
         current.stop();
       } catch {
         finish(current);
-        setVoiceMessage("Unable to stop voice input. Please try again.");
+        report("Unable to stop voice input. Please try again.");
       }
       return;
     }
 
     if (!window.isSecureContext) {
-      setVoiceMessage("Voice recognition requires HTTPS or localhost.");
+      report("Voice recognition requires HTTPS or localhost.");
       return;
     }
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      setVoiceMessage("Speech recognition is not supported in this browser. Please use manual input.");
+      report("Speech recognition is not supported in this browser. Please use manual input.");
       return;
     }
 
@@ -64,6 +69,8 @@ export function useSpeechRecognition(onResult) {
     try {
       recognition = new SpeechRecognition();
       recognitionRef.current = recognition;
+      captureTargetRef.current = target;
+      setCaptureTarget(target);
       recognition.lang = "en-IN";
       recognition.continuous = false;
       recognition.interimResults = false;
@@ -73,8 +80,8 @@ export function useSpeechRecognition(onResult) {
       recognition.onstart = () => {
         if (recognitionRef.current !== recognition || receivedResult) return;
         setStatus((currentStatus) => currentStatus === "starting" ? "listening" : currentStatus);
-        setVoiceMessage((message) =>
-          message === "Starting microphone..." ? "Listening... Speak your command." : message,
+        report((message) =>
+          message === "Starting microphone..." ? `Listening... Speak your ${isQuestion ? "question" : "command"}.` : message,
         );
       };
 
@@ -83,36 +90,40 @@ export function useSpeechRecognition(onResult) {
         const result = event.results?.[event.resultIndex] || event.results?.[0];
         if (result?.isFinal === false) return;
         receivedResult = true;
-        onResultRef.current(result, setVoiceMessage);
+        onResultRef.current(result, report, target);
       };
 
       recognition.onerror = (event) => {
         if (recognitionRef.current !== recognition) return;
         const code = event.error || "unknown";
-        setVoiceMessage(errorMessages[code] || `Speech recognition error: ${code}`);
+        report(errorMessages[code] || `Speech recognition error: ${code}`);
         finish(recognition);
       };
 
       recognition.onend = () => {
         if (recognitionRef.current !== recognition) return;
-        if (!receivedResult) setVoiceMessage("No speech was captured.");
+        if (!receivedResult) report("No speech was captured.");
         finish(recognition);
       };
 
       setStatus("starting");
-      setVoiceMessage("Starting microphone...");
+      report("Starting microphone...");
       recognition.start();
     } catch {
       if (recognition) finish(recognition);
-      setVoiceMessage("Unable to start the microphone. Please try again.");
+      report("Unable to start the microphone. Please try again.");
     }
   }
 
   function finish(recognition) {
     if (recognitionRef.current !== recognition) return;
     recognitionRef.current = null;
+    captureTargetRef.current = null;
+    setCaptureTarget(null);
     setStatus("idle");
   }
 
-  return { status, voiceMessage, setVoiceMessage, toggleVoice };
+  return {
+    status, captureTarget, voiceMessage, setVoiceMessage, questionVoiceMessage, setQuestionVoiceMessage, toggleVoice,
+  };
 }
