@@ -1,5 +1,6 @@
 import { isLocalDateKey, localDateKey, parseLocalDate } from "../../lib/localDate.js";
 import { nextRepeatDate, normalizeRepeat } from "./taskRecurrence.js";
+import { isReminderInstant } from "./taskReminders.js";
 
 export const taskPriorities = ["Low", "Medium", "High"];
 const taskTitleOrder = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
@@ -51,6 +52,7 @@ export function createTask(title, category = "General", details = {}) {
     completed: false,
     ...(dueDate ? { dueDate } : {}),
     ...(repeat ? { repeat } : {}),
+    ...(isReminderInstant(details.reminderAt) ? { reminderAt: details.reminderAt } : {}),
   };
 }
 
@@ -74,7 +76,7 @@ export function setTaskCompletion(tasks, id, completed) {
 
   const seriesId = task.seriesId ?? task.id;
   const next = {
-    ...createTask(task.title, task.category, { ...task, dueDate }),
+    ...createTask(task.title, task.category, { ...task, dueDate, reminderAt: undefined }),
     priority: task.priority,
     seriesId,
   };

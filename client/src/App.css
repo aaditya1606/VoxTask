@@ -422,6 +422,11 @@
 .agenda-daily-plan :is(p, li) { font-size: 13px; overflow-wrap: anywhere; }
 .agenda-daily-plan ul, .agenda-daily-plan ol { padding-inline-start: 22px; }
 .agenda-daily-plan h3 { margin: 12px 0 6px; }
+.task-reminders { margin-bottom: 18px; padding: 12px 16px; border-radius: 14px; background: var(--violet-soft); }
+.task-reminders h2 { margin: 0 0 6px; font-size: 16px; }
+.task-reminders ul { margin: 0; padding: 0; list-style: none; }
+.task-reminders li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.task-reminders li > span { min-width: 0; overflow-wrap: anywhere; }
 
 .task-progress { color: var(--progress-ink); }
 .task-progress h2 { font-size: 20px; }

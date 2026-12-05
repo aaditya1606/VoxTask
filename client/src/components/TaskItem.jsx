@@ -5,8 +5,10 @@ import { isLocalDateKey, parseLocalDate } from "../lib/localDate.js";
 import TaskDetailsFields from "./TaskDetailsFields.jsx";
 import TaskSubtasks from "./TaskSubtasks.jsx";
 import { repeatOptions } from "../features/tasks/taskRecurrence.js";
+import { isReminderInstant } from "../features/tasks/taskReminders.js";
 
 const dueDateLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
+const reminderLabel = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 export default function TaskItem({
   task, compact, cardNames, editingTask, onToggle, onEdit, onEditChange, onSave, onCancel, onDelete,
@@ -51,7 +53,7 @@ export default function TaskItem({
               autoFocus
               required
             />
-            <TaskDetailsFields priority={task.priority} dueDate={dueDate} category={task.category} cardNames={cardNames}
+            <TaskDetailsFields priority={task.priority} dueDate={dueDate} reminderAt={task.reminderAt} category={task.category} cardNames={cardNames}
               repeat={task.repeat} taskTitle={editingTask.title} taskAssistant={taskAssistant} />
             <button type="submit" className="save-edit-button">Save</button>
             <button type="button" className="cancel-edit-button" onClick={onCancel}>Cancel</button>
@@ -66,6 +68,9 @@ export default function TaskItem({
               </time>
             )}
             {repeatLabel && <span className="task-repeat">Repeats {repeatLabel.toLowerCase()}</span>}
+            {!task.completed && isReminderInstant(task.reminderAt) && (
+              <time className="task-due" dateTime={task.reminderAt}>Reminder · {reminderLabel.format(new Date(task.reminderAt))}</time>
+            )}
             <TaskSubtasks task={task} onUpdate={onSubtasksChange} assistant={taskAssistant} />
           </>
         )}

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isLocalDateKey } from "../client/src/lib/localDate.js";
+import { isReminderInstant } from "../client/src/features/tasks/taskReminders.js";
 
 const id = z.union([z.number().finite(), z.string().min(1)]);
 const date = z.string().refine((value) => value === "" || isLocalDateKey(value));
@@ -11,6 +12,7 @@ const task = z.looseObject({
   priority: z.string(),
   completed: z.boolean(),
   dueDate: date.optional(),
+  reminderAt: z.string().refine(isReminderInstant).optional(),
   repeat: z.enum(["daily", "weekly", "monthly", ""]).optional(),
   repeatDay: z.number().int().min(1).max(31).optional(),
   seriesId: id.optional(),

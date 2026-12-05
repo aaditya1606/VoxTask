@@ -3,6 +3,7 @@ import { NavLink, Outlet, useMatch } from "react-router";
 import { DateStrip, TimeRail } from "../components/BoardCalendar.jsx";
 import TaskForm from "../components/TaskForm.jsx";
 import TaskProgress from "../components/TaskProgress.jsx";
+import TaskReminders from "../components/TaskReminders.jsx";
 import VoiceControls from "../components/VoiceControls.jsx";
 import {
   boardDate, boardRangeEnd, deleteCardKeepingTasks, localDateKey, renameBoardCard,
@@ -10,6 +11,7 @@ import {
 import { useBoardCards } from "../features/board/useBoardCards.js";
 import { taskDetails, taskSubtasks } from "../features/tasks/taskModel.js";
 import { normalizeRepeat } from "../features/tasks/taskRecurrence.js";
+import { parseReminderInput } from "../features/tasks/taskReminders.js";
 import { useTasks } from "../features/tasks/useTasks.js";
 import { useSpeechRecognition } from "../features/voice/useSpeechRecognition.js";
 import { planCommandSequence } from "../features/voice/commandSequence.js";
@@ -22,10 +24,14 @@ function BrandMark() {
   return <span className="brand-icon" aria-hidden="true"><span /><span /><span /><span /><span /></span>;
 }
 
-function readTaskDetails(data, fallbackPriority) {
+function readTaskDetails(data, fallbackPriority, previousReminder) {
   const details = taskDetails(data.get("priority"), data.get("dueDate"), fallbackPriority);
-  return { ...details, repeat: normalizeRepeat(data.get("repeat"), details.dueDate) };
+  const reminder = parseReminderInput(data.get("reminderAt"), previousReminder);
+  if (reminder === null) return null;
+  return { ...details, repeat: normalizeRepeat(data.get("repeat"), details.dueDate), reminderAt: reminder || undefined };
 }
+
+const invalidReminderMessage = "Choose a valid reminder date and time in your local time zone.";
 
 export default function WorkspacePage({ storage, accountPanel, taskAssistant, chatAssistant, agendaAssistant }) {
   const {
@@ -93,7 +99,12 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
       setMessage("Please enter a task first.");
       return;
     }
-    addToList(title, formCategory, readTaskDetails(new FormData(event.currentTarget)));
+    const details = readTaskDetails(new FormData(event.currentTarget));
+    if (!details) {
+      setMessage(invalidReminderMessage);
+      return;
+    }
+    addToList(title, formCategory, details);
     closeTaskForm();
     setVoiceMessage("");
   }
@@ -308,7 +319,11 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
     if (current) {
       const requestedCard = data.get("category");
       const category = cardNames.includes(requestedCard) ? requestedCard : current.category;
-      const details = readTaskDetails(data, current.priority);
+      const details = readTaskDetails(data, current.priority, current.reminderAt);
+      if (!details) {
+        setTaskMoveMessage(invalidReminderMessage);
+        return;
+      }
       editTask(current.id, () => ({
         title,
         category,
@@ -319,6 +334,14 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
       if (category !== current.category) setTaskMoveMessage(`Moved “${title}” to ${category || "the unnamed card"}.`);
     }
     setEditingTask(null);
+  }
+
+  function dismissReminder({ id, reminderAt }) {
+    const currentTasks = getTasks();
+    const target = currentTasks.find((task) => task.id === id && task.reminderAt === reminderAt);
+    if (!target) return;
+    const saved = saveTaskList(currentTasks.map((task) => task === target ? { ...task, reminderAt: undefined } : task));
+    setTaskMoveMessage(saved ? "Reminder dismissed." : "Couldn’t dismiss the reminder. Try again.");
   }
 
   function toggleWorkspaceVoice() {
@@ -433,6 +456,7 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
           />
           <TaskProgress tasks={tasks} />
         </div>
+        <TaskReminders tasks={tasks} onDismiss={dismissReminder} />
         {storageWarning && <p className="input-message" role="alert">{storageWarning}</p>}
         {formCategory && (
           <TaskForm
