@@ -1,8 +1,10 @@
 import { Link, useOutletContext } from "react-router";
 import TaskFilters from "../components/TaskFilters.jsx";
 import TaskList from "../components/TaskList.jsx";
+import DailyPlan from "../components/DailyPlan.jsx";
 import { boardHours } from "../features/board/boardModel.js";
 import { adjacentMonth, agendaTasks, calendarMonth } from "../features/tasks/agendaModel.js";
+import { dailyPlanCandidates } from "../features/tasks/dailyPlanModel.js";
 import { filterTasks } from "../features/tasks/taskModel.js";
 import { isLocalDateKey, localDateKey, parseLocalDate } from "../lib/localDate.js";
 
@@ -58,10 +60,11 @@ function MonthCalendar({ tasks, date, onSelect }) {
 }
 
 export default function AgendaView() {
-  const { tasks, taskListProps, searchQuery, boardCards, date, selectDate, setActiveFilter } = useOutletContext();
+  const { tasks, taskListProps, searchQuery, boardCards, date, selectDate, setActiveFilter, agendaAssistant } = useOutletContext();
   const filtered = filterTasks(tasks, taskListProps.activeFilter, searchQuery);
   const groups = agendaTasks(filtered, date);
   const scheduledCards = boardCards.cards.filter((card) => card.date === date);
+  const candidates = agendaAssistant?.plan ? dailyPlanCandidates(tasks, date) : null;
 
   return (
     <div className="agenda-layout">
@@ -69,6 +72,10 @@ export default function AgendaView() {
       <div className="agenda-lists">
         <section className="agenda-panel" aria-labelledby="agenda-day-title">
           <h2 id="agenda-day-title">{fullDate.format(parseLocalDate(date))}</h2>
+          {candidates && <DailyPlan key={JSON.stringify([date, candidates])} candidates={candidates} request={agendaAssistant.plan} />}
+          {agendaAssistant?.signIn && (
+            <button type="button" className="secondary-button" onClick={agendaAssistant.signIn}>Sign in to plan this day</button>
+          )}
           <TaskFilters activeFilter={taskListProps.activeFilter} onChange={setActiveFilter} />
           <TaskList {...taskListProps} tasks={groups.selected} emptyMessage="No tasks due on this date." />
           {scheduledCards.length > 0 && (

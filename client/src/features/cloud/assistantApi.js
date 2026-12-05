@@ -1,5 +1,6 @@
 import { authClient } from "./authClient.js";
 import { taskPriorities } from "../tasks/taskModel.js";
+import { isDailyPlanWithinBudget } from "../tasks/dailyPlanModel.js";
 
 export async function getAssistantAvailability(signal) {
   const response = await fetch("/api/health", {
@@ -13,6 +14,7 @@ export async function getAssistantAvailability(signal) {
     chat: capabilities.chatEnabled === true,
     priority: capabilities.priorityEnabled === true,
     cards: capabilities.cardSuggestionsEnabled === true,
+    dayPlan: capabilities.dailyPlanEnabled === true,
   };
 }
 
@@ -62,4 +64,13 @@ export async function requestCardSuggestion(userId, title, cards, signal) {
     throw new Error("Couldn’t suggest a card right now.");
   }
   return { value: result.card, reason: result.reason };
+}
+
+export async function requestDailyPlan(userId, minutes, tasks, signal) {
+  const result = await requestAssistant(userId, "day-plan", { minutes, tasks }, signal);
+  if (!Array.isArray(result?.steps) || !result.steps.every((step) => typeof step?.focus === "string") ||
+    !isDailyPlanWithinBudget(result.steps, tasks.length, minutes)) {
+    throw new Error("Couldn’t build a plan within your time budget.");
+  }
+  return result.steps;
 }

@@ -4,7 +4,8 @@ import { authClient, authProject } from "./authClient.js";
 import { displayNameFor } from "./profile.js";
 import ProfileEditor from "./ProfileEditor.jsx";
 import {
-  getAssistantAvailability, requestAssistantReply, requestCardSuggestion, requestPrioritySuggestion, requestSubtaskSuggestions,
+  getAssistantAvailability, requestAssistantReply, requestCardSuggestion, requestDailyPlan,
+  requestPrioritySuggestion, requestSubtaskSuggestions,
 } from "./assistantApi.js";
 import { createWorkspaceSync, readGuestWorkspace, requestWorkspace } from "./workspaceSync.js";
 
@@ -168,6 +169,9 @@ function CloudBoard({ controller, user, reload, signOut, assistantFeatures }) {
     chatAssistant={assistantFeatures.chat
       ? { ask: (question, history, signal) => requestAssistantReply(user.id, question, history, signal) }
       : undefined}
+    agendaAssistant={assistantFeatures.dayPlan
+      ? { plan: (minutes, tasks, signal) => requestDailyPlan(user.id, minutes, tasks, signal) }
+      : undefined}
   />;
 }
 
@@ -269,6 +273,7 @@ export default function AccountWorkspace() {
     accountPanel={<SignInPanel panelRef={signInPanel} />}
     taskAssistant={assistantFeatures.subtasks ? { signIn: openSignIn } : undefined}
     chatAssistant={assistantFeatures.chat ? { signIn: openSignIn } : undefined}
+    agendaAssistant={assistantFeatures.dayPlan ? { signIn: openSignIn } : undefined}
   />;
   return (
     <>

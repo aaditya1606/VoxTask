@@ -27,7 +27,7 @@ function readTaskDetails(data, fallbackPriority) {
   return { ...details, repeat: normalizeRepeat(data.get("repeat"), details.dueDate) };
 }
 
-export default function WorkspacePage({ storage, accountPanel, taskAssistant, chatAssistant }) {
+export default function WorkspacePage({ storage, accountPanel, taskAssistant, chatAssistant, agendaAssistant }) {
   const {
     tasks, storageWarning, getTasks, addTask, editTask, completeTask, deleteTask, restoreTask, saveTaskList,
   } = useTasks(storage);
@@ -478,6 +478,7 @@ export default function WorkspacePage({ storage, accountPanel, taskAssistant, ch
           </button>
         )}
         <Outlet context={{
+          agendaAssistant,
           tasks, date, hour, boardCards, taskListProps, searchQuery, setActiveFilter, taskSort, setTaskSort,
           taskFilters, setTaskFilters, openTaskForm, deleteBoardCard, renameCard, selectDate,
           viewSchedule: (day, time) => {

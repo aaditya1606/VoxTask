@@ -417,6 +417,11 @@
 .assistant-chat-actions { margin-top: 8px; }
 .editor-suggestion { grid-column: 1 / -1; min-width: 0; }
 .editor-suggestion p { margin: 5px 0; font-size: 13px; overflow-wrap: anywhere; }
+.agenda-daily-plan { margin: 10px 0 14px; padding: 12px; border-radius: 12px; background: var(--violet-soft); }
+.agenda-daily-plan summary { cursor: pointer; width: fit-content; color: var(--violet); font-weight: 600; }
+.agenda-daily-plan :is(p, li) { font-size: 13px; overflow-wrap: anywhere; }
+.agenda-daily-plan ul, .agenda-daily-plan ol { padding-inline-start: 22px; }
+.agenda-daily-plan h3 { margin: 12px 0 6px; }
 
 .task-progress { color: var(--progress-ink); }
 .task-progress h2 { font-size: 20px; }

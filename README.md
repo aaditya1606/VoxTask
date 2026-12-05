@@ -93,6 +93,8 @@ In a signed-in workspace, open a task’s **Edit** form and select **Suggest pri
 
 Select **Suggest card** in the same editor to find a match among your existing cards. VoxTask sends the title and available card names to Groq. Select the suggested card in the editor and click **Save** to move the task.
 
+In **Agenda**, select a date and open **Plan this day**. Enter how many minutes you have, review the pending tasks included, and select **Generate plan**. VoxTask sends up to eight task titles, priorities, and relative due dates to Groq. The suggested time blocks appear in Agenda for review.
+
 If another device saves first, VoxTask keeps your draft in the current tab. You can download it before selecting **Use cloud version**. Pending drafts survive reload in the same tab and are cleared after a successful sync.
 
 ## Using Voice Input

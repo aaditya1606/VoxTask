@@ -97,7 +97,8 @@ The local API proxy returned HTTP 200 for health and 401 without a user session.
 - [x] Run typed and spoken command sequences separated by “then”. Validate dependent steps before saving and review any deletions together. Browser checks covered cancel, stale previews, undo, simulated speech, and rollback on storage failure.
 - [x] Add reviewable priority suggestions to the signed-in task editor. Verify live recommendations for a due-today task and an optional undated task, and verify draft selection, cancel, save, reload, and manual fallback in an isolated browser.
 - [x] Suggest an existing card in the signed-in task editor. Live tests covered two relevant cards and a no-match case. Browser checks verified cancel, save, reload, and compatibility with priority suggestions.
-- [ ] Support plans based on the workspace and task breakdowns beyond selected subtask suggestions.
+- [x] Suggest a time-boxed plan in Agenda for pending tasks due by the selected date. Verify live 25- and 60-minute plans and browser handling of date changes, unchanged tasks, and a rejected over-budget response.
+- [ ] Support task breakdowns beyond selected subtask suggestions.
 - [ ] Verify service-mediated task changes, approval behavior, deterministic fallback, and language support within the agreed scope.
 
 ## Phase 6 · Productivity
