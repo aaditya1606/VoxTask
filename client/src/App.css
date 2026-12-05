@@ -413,6 +413,7 @@
 .assistant-chat-turns { list-style: none; margin: 10px 0; padding: 0; }
 .assistant-chat-turns li { padding: 8px 10px; margin-bottom: 6px; border-radius: 10px; background: var(--violet-soft); }
 .assistant-chat-turns p { margin: 4px 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-chat-reply > strong:first-child { display: block; margin-bottom: 4px; }
 .assistant-chat-actions { margin-top: 8px; }
 
 .task-progress { color: var(--progress-ink); }

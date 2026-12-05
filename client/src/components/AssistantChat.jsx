@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { splitReplyEmphasis } from "../features/cloud/assistantReply.js";
 
 export default function AssistantChat({ ask }) {
   const [question, setQuestion] = useState("");
@@ -56,7 +57,7 @@ export default function AssistantChat({ ask }) {
       stopSpeaking();
       return;
     }
-    const utterance = new window.SpeechSynthesisUtterance(turns.at(-1).reply);
+    const utterance = new window.SpeechSynthesisUtterance(splitReplyEmphasis(turns.at(-1).reply).join(""));
     function finish() {
       if (speech.current !== utterance) return;
       speech.current = null;
@@ -87,7 +88,12 @@ export default function AssistantChat({ ask }) {
         <ol className="assistant-chat-turns" aria-label="Recent conversation" aria-live="polite">
           {turns.map((turn, index) => <li key={index}>
             <p><strong>You</strong> {turn.question}</p>
-            <p><strong>VoxTask</strong> {turn.reply}</p>
+            <p className="assistant-chat-reply">
+              <strong>VoxTask</strong>
+              {splitReplyEmphasis(turn.reply).map((text, partIndex) =>
+                partIndex % 2 ? <strong key={partIndex}>{text}</strong> : text,
+              )}
+            </p>
           </li>)}
         </ol>
       )}
