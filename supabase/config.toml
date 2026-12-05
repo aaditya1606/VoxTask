@@ -1,0 +1,4 @@
+project_id = "voxtask"
+
+[functions.deliver-reminders]
+verify_jwt = false

@@ -3,6 +3,8 @@ import WorkspacePage from "../../pages/WorkspacePage.jsx";
 import { authClient, authProject } from "./authClient.js";
 import { displayNameFor } from "./profile.js";
 import ProfileEditor from "./ProfileEditor.jsx";
+import ReminderPushSettings from "./ReminderPushSettings.jsx";
+import { disableReminderPush, pushConfigured } from "./reminderPush.js";
 import {
   getAssistantAvailability, requestAssistantReply, requestCardSuggestion, requestDailyPlan,
   requestPrioritySuggestion, requestSubtaskSuggestions,
@@ -93,6 +95,7 @@ function CloudBoard({ controller, user, reload, signOut, assistantFeatures }) {
   const [message, setMessage] = useState("");
   const [view, setView] = useState(0);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [changingNotifications, setChangingNotifications] = useState(false);
   const canImport = controller.canImportGuest();
   const displayName = displayNameFor(user);
 
@@ -139,10 +142,11 @@ function CloudBoard({ controller, user, reload, signOut, assistantFeatures }) {
           {status === "conflict" && (
             <button className="secondary-button" onClick={() => setConfirmDiscard(true)}>Use cloud version</button>
           )}
-          <button className="secondary-button" onClick={signOut}>Sign out</button>
+          <button className="secondary-button" onClick={signOut} disabled={changingNotifications}>Sign out</button>
         </div>
       </div>
       <ProfileEditor user={user} />
+      {pushConfigured && <ReminderPushSettings userId={user.id} setChangingNotifications={setChangingNotifications} />}
       {confirmDiscard && (
         <div className="account-actions">
           <span>Replace this tab’s draft with the saved cloud workspace?</span>
@@ -264,6 +268,12 @@ export default function AccountWorkspace() {
 
   async function signOut() {
     setMessage("");
+    try {
+      await disableReminderPush(session.user.id);
+    } catch (error) {
+      setMessage(error.message);
+      return;
+    }
     const { error } = await authClient.auth.signOut({ scope: "local" });
     if (error) setMessage("Couldn’t sign out. Try again when you’re back online.");
   }
